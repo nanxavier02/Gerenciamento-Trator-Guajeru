@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#176b45">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trator Guajeru">
+<title>Gestão do Trator Agrícola | Guajeru-BA</title>
+<style>
+:root{--green:#176b45;--green2:#218653;--pale:#eaf5ee;--ink:#1f2d25;--muted:#68766d;--line:#dce6df;--bg:#f4f7f5;--white:#fff;--red:#b42318;--amber:#9a6700}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+[hidden]{display:none!important}
+header{background:linear-gradient(120deg,#125638,#218653);color:white;padding:22px max(18px,calc((100vw - 1200px)/2));}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.85}header h1{font-size:clamp(22px,4vw,30px);margin:5px 0}header p{margin:0;opacity:.9}
+.wrap{max-width:1200px;margin:auto;padding:18px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+nav button{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 14px;border-radius:9px;cursor:pointer;font-weight:600}
+nav button.active{background:var(--green);border-color:var(--green);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:13px;padding:17px;margin-bottom:16px;box-shadow:0 2px 8px #183b2510}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.metric small{display:block;color:var(--muted);font-weight:600}.metric strong{display:block;font-size:25px;margin-top:5px;color:var(--green)}
+.metric strong.neg{color:var(--red)}
+h2{font-size:20px;margin:0 0 14px}h3{font-size:16px;margin:0 0 12px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:650;color:#435249}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd8cf;border-radius:8px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+textarea{min-height:78px;resize:vertical}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--green);color:white;font-weight:650;cursor:pointer}
+.btn.secondary{background:#eaf1ec;color:var(--green)}.btn.danger{background:#fff0ee;color:var(--red)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}td .btn{padding:6px 9px;font-size:12px}
+tfoot td{background:#f6faf7;border-top:2px solid var(--line)}
+.muted{color:var(--muted)}.pill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:700}
+.paid{background:#e5f5eb;color:#176b45}.feito{background:#eceff1;color:#44514a}.generated{background:#eaf0ff;color:#3156a5}.open{background:#fff0d9;color:#9a5b00}.venc{background:#fde8e6;color:#b42318}
+select.status{width:auto;padding:5px 8px;font-size:13px;font-weight:700;border-radius:20px;border:1px solid transparent;cursor:pointer}
+.notice{background:#fff8e8;border:1px solid #f0dfb1;padding:12px;border-radius:9px;color:#6b520e;font-size:13px;margin-bottom:10px}
+.notice.danger{background:#fdeceb;border-color:#f3c4bf;color:#8a1c12}
+.notice.info{background:#eef4ff;border-color:#cfdcf6;color:#2c4a86}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.filters>*{min-width:145px;flex:1}
+.chks{display:flex;flex-wrap:wrap;gap:8px 16px}.chk{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;cursor:pointer}.chk input{width:auto}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px}
+.chartbox{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;overflow-x:auto}
+.chartbox h3{margin-bottom:8px}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
+.print-only{display:none}
+.cabecalho-oficial{text-align:center;line-height:1.5;margin-bottom:14px;border-bottom:2px solid #000;padding-bottom:8px;font-size:13px}
+@media(max-width:800px){.grid,.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.wrap{padding:12px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.grid,.grid3{gap:8px}.metric strong{font-size:21px}nav button{flex:1 1 44%;padding:10px 8px}}
+@media print{header,nav,.no-print,footer{display:none!important}body{background:white}.wrap{max-width:none;padding:0}.panel{display:none!important}.panel.active{display:block!important}.card{box-shadow:none;break-inside:avoid}.print-only{display:block!important}.chartbox{break-inside:avoid}body.ficha-print .panel.active .card:not(#fichaCard){display:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Prefeitura Municipal de Guajeru · Bahia</div>
+  <h1>Gestão do Trator Agrícola</h1>
+  <p>Cadastro de produtores, serviços, despesas e acompanhamento financeiro</p>
+</header>
+<div class="wrap">
+<div class="print-only cabecalho-oficial">
+  <strong>PREFEITURA MUNICIPAL DE GUAJERU – BAHIA</strong><br>
+  Secretaria Municipal de Agricultura e Meio Ambiente<br>
+  CNPJ 13.284.658/0001-14 · Praça Antônio Carlos Magalhães, 124 · CEP 46205-000 · Guajeru/BA
+  <h2 id="printTitulo" style="margin:10px 0 2px"></h2><div id="printData"></div>
+</div>
+<nav class="no-print" aria-label="Navegação principal">
+<button class="active" data-tab="inicio">Painel inicial</button>
+<button data-tab="rapido">Lançamento rápido</button>
+<button data-tab="produtores">Produtores</button>
+<button data-tab="servico">Registrar serviço</button>
+<button data-tab="historico">Histórico</button>
+<button data-tab="admin">Administração</button>
+<button data-tab="graficos">Gráficos</button>
+<button data-tab="relatorios">Relatórios</button>
+<button data-tab="config">Configurações</button>
+</nav>
+
+<!-- PAINEL -->
+<section id="inicio" class="panel active">
+ <div id="alertas" class="no-print"></div>
+ <div class="grid">
+  <div class="card metric"><small>Produtores cadastrados</small><strong id="mProdutores">0</strong></div>
+  <div class="card metric"><small>Serviços registrados</small><strong id="mServicos">0</strong></div>
+  <div class="card metric"><small>Total de horas</small><strong id="mHoras">0,0 h</strong></div>
+  <div class="card metric"><small>Valor a receber</small><strong id="mReceber">R$ 0,00</strong></div>
+ </div>
+ <div class="card">
+  <h2>Resumo financeiro</h2>
+  <div class="grid">
+   <div><small class="muted">Valor faturado (total)</small><h3 id="fTotal">R$ 0,00</h3></div>
+   <div><small class="muted">Pago</small><h3 id="fPago">R$ 0,00</h3></div>
+   <div><small class="muted">Feito (sem boleto)</small><h3 id="fFeito">R$ 0,00</h3></div>
+   <div><small class="muted">Boleto gerado</small><h3 id="fGerado">R$ 0,00</h3></div>
+   <div><small class="muted">Boleto em aberto</small><h3 id="fAberto">R$ 0,00</h3></div>
+   <div><small class="muted">Despesas (operador e peças)</small><h3 id="fDesp">R$ 0,00</h3></div>
+   <div><small class="muted">Saldo (pago − despesas)</small><h3 id="fSaldo">R$ 0,00</h3></div>
+  </div>
+ </div>
+ <div class="card"><h2>Localidades com mais horas de trator</h2><div id="topLocais"></div></div>
+ <div class="card">
+  <div class="toolbar"><h2>Serviços recentes</h2><button class="btn secondary no-print" onclick="showTab('historico')">Ver histórico</button></div>
+  <div id="recentes"></div>
+ </div>
+</section>
+
+<!-- LANÇAMENTO RÁPIDO -->
+<section id="rapido" class="panel">
+ <div class="card">
+  <h2>Lançamento rápido</h2>
+  <p class="muted" style="margin-top:-6px">Escreva ou dite um ou mais lançamentos (um por linha). O sistema separa os dados e você confere antes de lançar. O valor por hora usado é o fixo definido em Configurações.</p>
+  <textarea id="qText" style="min-height:110px" placeholder="Antônio Soares, Fazenda Caminhão, 12345678910, 2 horas, feito hoje"></textarea>
+  <div class="actions"><button class="btn" onclick="interpretar()">Interpretar</button><button class="btn secondary" onclick="limparRapido()">Limpar</button><label class="btn secondary" for="qZap" style="cursor:pointer">Importar conversa do WhatsApp (.txt)</label><input id="qZap" type="file" accept=".txt,text/plain" hidden onchange="importarWhats(this)"></div>
+  <p class="muted" style="font-size:12px">Para importar: no WhatsApp, abra a conversa, toque em Exportar conversa, escolha “Sem mídia”, salve o arquivo e selecione-o aqui. Só entram mensagens com horas ou CPF, e você confere tudo antes de lançar.</p>
+  <p class="muted" style="font-size:12px;margin-bottom:0">Exemplos:<br>• <em>Nome completo, localidade, CPF, 3 horas, R$ 300</em> (valor informado = valor total do serviço)<br>• <em>dodô do mel, 2h</em> (produtor já cadastrado, por nome ou apelido)<br>• <em>Manoel Dias, Armando Ribeiro e Juarez, CPF1, CPF2 e CPF3, horas 2h, 5h e 1h, todos da fazenda Capim Pubo</em><br>Também entendem-se: ontem, 12/11, dia 12, pago, boleto gerado, boleto em aberto.</p>
+ </div>
+ <div id="qPrev"></div>
+</section>
+
+<!-- PRODUTORES -->
+<section id="produtores" class="panel">
+ <div class="card no-print">
+  <h2 id="produtorTitulo">Cadastrar produtor</h2>
+  <form id="formProdutor">
+   <input type="hidden" id="produtorId">
+   <div class="formgrid">
+    <div class="field"><label for="pNome">Nome completo *</label><input id="pNome" required maxlength="120"></div>
+    <div class="field"><label for="pCpf">CPF *</label><input id="pCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" required></div>
+    <div class="field"><label for="pLocal">Endereço / comunidade rural *</label><input id="pLocal" list="listaLocais" required maxlength="140" placeholder="Ex.: Fazenda Humaitá, Comunidade X"></div>
+    <div class="field"><label for="pApelido">Apelido(s) (opcional)</label><input id="pApelido" maxlength="120" placeholder="Ex.: Dodô do Mel (vários: separe com ;)"></div>
+    <div class="field"><label for="pTelefone">Telefone (opcional)</label><input id="pTelefone" placeholder="(77) 99999-9999"></div>
+    <div class="field full"><label for="pObs">Observações</label><textarea id="pObs"></textarea></div>
+   </div>
+   <div class="actions"><button class="btn" type="submit">Salvar produtor</button><button class="btn secondary" type="button" onclick="limparProdutor()">Limpar</button></div>
+  </form>
+ </div>
+ <div class="card" id="fichaCard" hidden></div>
+ <div class="card">
+  <div class="toolbar"><h2>Produtores cadastrados</h2><input id="buscaProdutor" class="no-print" placeholder="Buscar por nome, CPF ou comunidade" style="max-width:330px"></div>
+  <div id="listaProdutores"></div>
+ </div>
+</section>
+
+<!-- REGISTRAR SERVIÇO -->
+<section id="servico" class="panel">
+ <div class="card">
+  <h2 id="servicoTitulo">Registrar serviço</h2>
+  <form id="formServico">
+   <input type="hidden" id="servicoId">
+   <div class="formgrid">
+    <div class="field"><label for="sProdutor">Produtor *</label><select id="sProdutor" required><option value="">Selecione um produtor</option></select></div>
+    <div class="field"><label for="sData">Data do serviço *</label><input type="date" id="sData" required></div>
+    <div class="field"><label for="sLocal">Comunidade / local do serviço</label><input id="sLocal" list="listaLocais" maxlength="140" placeholder="Preenche sozinho com a localidade do produtor"></div>
+    <div class="field"><label for="sDescricao">Tipo de serviço</label><input id="sDescricao" list="listaTipos" placeholder="Ex.: aração, gradagem, preparo do solo"></div>
+    <div class="field"><label for="sTarifa">Valor por hora (R$) *</label><input type="number" id="sTarifa" min="0" step="0.01" required></div>
+    <div class="field"><label for="sHoras">Horas trabalhadas *</label><input type="number" id="sHoras" min="0.1" step="0.1" required placeholder="Ex.: 3"></div>
+    <div class="field"><label for="sTotal">Valor total (R$)</label><input id="sTotal" readonly></div>
+    <div class="field"><label for="sPagamento">Situação *</label><select id="sPagamento"></select></div>
+    <div class="field" id="grpBoleto" hidden><label for="sBoleto">Nº do boleto (opcional)</label><input id="sBoleto" maxlength="60"></div>
+    <div class="field" id="grpVenc" hidden><label for="sVenc">Vencimento do boleto (opcional)</label><input type="date" id="sVenc"></div>
+    <div class="field" id="grpDataPag" hidden><label for="sDataPag">Data do pagamento</label><input type="date" id="sDataPag"></div>
+    <div class="field full"><label for="sObs">Observações</label><textarea id="sObs"></textarea></div>
+   </div>
+   <p class="muted" style="font-size:12px">Informe a quantidade de horas trabalhadas. O valor total é calculado automaticamente (horas × valor por hora). A situação pode ser alterada depois, direto no Histórico.</p>
+   <div class="actions"><button class="btn" type="submit">Salvar serviço</button><button class="btn secondary" type="button" onclick="limparServico()">Limpar</button></div>
+  </form>
+ </div>
+</section>
+
+<!-- HISTÓRICO -->
+<section id="historico" class="panel">
+ <div class="card">
+  <div class="toolbar"><h2>Histórico de serviços</h2>
+   <div class="actions no-print" style="margin:0"><button class="btn" onclick="exportarServicosExcel()">Exportar para Excel</button><button class="btn secondary" onclick="window.print()">Imprimir</button></div></div>
+  <div class="filters no-print">
+   <div class="field"><label for="hBusca">Produtor (nome ou CPF)</label><input id="hBusca" placeholder="Digite para buscar"></div>
+   <div class="field"><label for="hLocal">Localidade</label><select id="hLocal"></select></div>
+   <div class="field"><label for="hInicio">Data inicial</label><input type="date" id="hInicio"></div>
+   <div class="field"><label for="hFim">Data final</label><input type="date" id="hFim"></div>
+   <div class="field"><label for="hSituacao">Situação</label><select id="hSituacao"></select></div>
+   <div class="field" style="justify-content:flex-end"><button class="btn secondary" onclick="limparFiltros()">Limpar filtros</button></div>
+  </div>
+  <div id="hResumo" class="notice info"></div>
+  <div id="listaServicos"></div>
+ </div>
+</section>
+
+<!-- ADMINISTRAÇÃO -->
+<section id="admin" class="panel">
+ <div class="card">
+  <div class="toolbar"><h2>Balanço do período</h2>
+   <div class="actions no-print" style="margin:0"><button class="btn" onclick="exportarDespesasExcel()">Exportar despesas (Excel)</button></div></div>
+  <div class="filters no-print">
+   <div class="field"><label for="aInicio">Data inicial</label><input type="date" id="aInicio"></div>
+   <div class="field"><label for="aFim">Data final</label><input type="date" id="aFim"></div>
+  </div>
+  <div id="adminResumo"></div>
+  <p class="muted" style="font-size:12px;margin-top:10px">Os valores de receita seguem a data do serviço. Combustível (abastecido pela Prefeitura) e mão de obra do mecânico não entram nas despesas; por isso o “custo por hora” é apenas o custo registrado aqui, não o custo total do trator.</p>
+ </div>
+ <div class="card no-print">
+  <h2 id="despesaTitulo">Lançar despesa</h2>
+  <form id="formDespesa">
+   <input type="hidden" id="despesaId">
+   <div class="formgrid">
+    <div class="field"><label for="eData">Data *</label><input type="date" id="eData" required></div>
+    <div class="field"><label for="eCategoria">Categoria *</label><select id="eCategoria"></select></div>
+    <div class="field"><label for="eDescricao">Descrição *</label><input id="eDescricao" required maxlength="160" placeholder="Ex.: pagamento do operador (mês/10) · filtro de óleo"></div>
+    <div class="field"><label for="eValor">Valor (R$) *</label><input type="number" id="eValor" min="0.01" step="0.01" required></div>
+    <div class="field full"><label for="eObs">Observações (fornecedor, nota fiscal, etc.)</label><textarea id="eObs"></textarea></div>
+   </div>
+   <div class="actions"><button class="btn" type="submit">Salvar despesa</button><button class="btn secondary" type="button" onclick="limparDespesa()">Limpar</button></div>
+  </form>
+ </div>
+ <div class="card">
+  <div class="toolbar"><h2>Despesas lançadas</h2>
+   <select id="aCategoria" class="no-print" style="max-width:220px"></select></div>
+  <div id="listaDespesas"></div>
+ </div>
+</section>
+
+<!-- GRÁFICOS -->
+<section id="graficos" class="panel">
+ <div class="card no-print">
+  <div class="toolbar"><h2>Gráficos e comparações</h2></div>
+  <p class="muted" style="margin-top:-6px">Escolha como agrupar os dados e quais variáveis comparar. Cada variável ganha seu próprio gráfico (porque horas e reais têm escalas diferentes), todos com os mesmos grupos lado a lado, e uma tabela com os números no final.</p>
+  <div class="actions" style="margin:0 0 12px">
+   <span class="muted" style="align-self:center;font-size:13px">Atalhos:</span>
+   <button class="btn secondary" onclick="predefinir('local',['horas'],'barras')">Localidade × horas</button>
+   <button class="btn secondary" onclick="predefinir('local',['horas','faturado'],'barras')">Localidade × horas × valor</button>
+   <button class="btn secondary" onclick="predefinir('produtor',['areceber'],'barras')">Produtor × a receber</button>
+   <button class="btn secondary" onclick="predefinir('mes',['faturado','despesas','saldo'],'colunas')">Mês × receita × despesas</button>
+   <button class="btn secondary" onclick="predefinir('status',['faturado'],'pizza')">Situação × valor</button>
+  </div>
+  <div class="filters">
+   <div class="field"><label for="gGrupo">Agrupar por</label><select id="gGrupo"></select></div>
+   <div class="field"><label for="gTipo">Tipo de gráfico</label><select id="gTipo"><option value="barras">Barras horizontais</option><option value="colunas">Colunas</option><option value="linhas">Linhas</option><option value="pizza">Pizza</option></select></div>
+   <div class="field"><label for="gMax">Mostrar no máximo</label><select id="gMax"><option value="10">10 itens</option><option value="15" selected>15 itens</option><option value="30">30 itens</option><option value="0">Todos</option></select></div>
+   <div class="field"><label for="gInicio">Data inicial</label><input type="date" id="gInicio"></div>
+   <div class="field"><label for="gFim">Data final</label><input type="date" id="gFim"></div>
+   <div class="field"><label for="gSituacao">Situação</label><select id="gSituacao"></select></div>
+  </div>
+  <label style="display:block;margin:8px 0 6px">Variáveis para comparar (marque uma ou mais)</label>
+  <div class="chks" id="gMetricas"></div>
+  <p class="muted" style="font-size:12px;margin:8px 0 0">Despesas e saldo só podem ser comparadas agrupando por mês, pois as despesas não são ligadas a um produtor ou localidade.</p>
+ </div>
+ <div class="print-only" style="margin-bottom:8px" id="gPrintInfo"></div>
+ <div class="charts" id="gGraficos"></div>
+ <div class="card" style="margin-top:16px">
+  <div class="toolbar"><h2>Tabela dos dados</h2><button class="btn secondary no-print" onclick="exportarGraficoExcel()">Exportar esta tabela (Excel)</button></div>
+  <div id="gTabela"></div>
+ </div>
+</section>
+
+<!-- RELATÓRIOS -->
+<section id="relatorios" class="panel">
+ <div class="card">
+  <div class="toolbar"><h2>Relatório geral</h2><div class="actions no-print" style="margin:0"><button class="btn secondary" onclick="exportarRelatorioExcel()">Baixar Excel completo</button><button class="btn" onclick="window.print()">Imprimir / Salvar PDF</button></div></div>
+  <div class="filters no-print">
+   <div class="field"><label for="rInicio">Data inicial</label><input type="date" id="rInicio"></div>
+   <div class="field"><label for="rFim">Data final</label><input type="date" id="rFim"></div>
+  </div>
+  <div id="relatorioConteudo"></div>
+ </div>
+</section>
+
+<!-- CONFIGURAÇÕES -->
+<section id="config" class="panel">
+ <div class="card">
+  <h2>Configurações do sistema</h2>
+  <form id="formConfig">
+   <div class="formgrid">
+    <div class="field"><label for="cTrator">Identificação do trator</label><input id="cTrator" placeholder="Ex.: Trator agrícola municipal"></div>
+    <div class="field"><label for="cTarifa">Valor por hora fixo (R$) *</label><input id="cTarifa" type="number" min="0" step="0.01" required></div>
+    <div class="field"><label class="chk" style="margin-top:26px"><input type="checkbox" id="cTravar"> Travar o valor por hora ao lançar serviços</label></div>
+    <div class="field"><label for="cMunicipio">Município</label><input id="cMunicipio" value="Guajeru - Bahia"></div>
+   </div>
+   <p class="muted" style="font-size:12px">Alterar o valor padrão não muda serviços já registrados: cada serviço guarda o valor por hora da data em que foi lançado.</p>
+   <div class="actions"><button class="btn">Salvar configurações</button></div>
+  </form>
+ </div>
+ <div class="card">
+  <h2>Backup e restauração</h2>
+  <p class="muted">Faça cópias de segurança regularmente. O backup inclui produtores, serviços, despesas e configurações. <strong id="infoBackup"></strong></p>
+  <div class="actions"><button class="btn" onclick="baixarBackup()">Baixar backup</button><label class="btn secondary" for="arquivoBackup" style="cursor:pointer">Importar e mesclar backup</label><input id="arquivoBackup" type="file" accept="application/json" hidden></div>
+ </div>
+ <div class="card">
+  <h2>Apagar dados</h2>
+  <p class="notice">Atenção: esta ação apaga todos os produtores, serviços, despesas e configurações salvos neste navegador. Baixe um backup antes de continuar.</p>
+  <div class="actions"><button class="btn danger" onclick="apagarDados()">Apagar todos os dados</button></div>
+ </div>
+ <div class="card">
+  <h2>Sobre esta versão</h2>
+  <p>Versão local com transferência de dados por backup. Os dados ficam armazenados neste navegador e dispositivo. Para trabalhar em dois computadores, exporte o backup de um e importe no outro usando a opção de mesclar. Ainda não há sincronização automática pela internet.</p>
+ </div>
+</section>
+</div>
+<footer>Gestão do Trator Agrícola · Prefeitura Municipal de Guajeru-BA</footer>
+<datalist id="listaLocais"></datalist>
+<datalist id="listaTipos"></datalist>
+<script>
+/* ============ BASE ============ */
+const KEY='gestaoTratorGuajeru_v1';
+const STATUS=['Feito','Boleto gerado','Boleto em aberto','Pago'];
+const CATEGORIAS=['Operador','Peças'];
+const PILL={'Feito':'feito','Boleto gerado':'generated','Boleto em aberto':'open','Pago':'paid'};
+const $=id=>document.getElementById(id);
+const hoje=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const moeda=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=v=>Number(v)||0;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const horasBR=v=>num(v).toLocaleString('pt-BR',{maximumFractionDigits:1})+' h';
+const cpfLimpo=v=>String(v).replace(/\D/g,'');
+const fmtCPF=c=>String(c).replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');
+const dataBR=d=>{if(!d)return'—';const [a,m,dia]=d.split('-');return `${dia}/${m}/${a}`};
+const mesBR=k=>{const [a,m]=k.split('-');return m+'/'+a};
+const trunc=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+let db={produtores:[],servicos:[],despesas:[],config:{trator:'Trator agrícola municipal',tarifa:0,municipio:'Guajeru - Bahia',ultimoBackup:''}};
+
+function migrarStatus(p){if(p==='Pago'||p==='Recebido')return'Pago';if(p==='Boleto gerado'||p==='Boleto em aberto')return p;return'Feito'}
+function carregar(){
+  try{
+    const x=JSON.parse(localStorage.getItem(KEY));
+    if(x&&Array.isArray(x.produtores)&&Array.isArray(x.servicos)){
+      db={...db,...x,despesas:Array.isArray(x.despesas)?x.despesas:[],config:{...db.config,...x.config}};
+      db.servicos=db.servicos.map(s=>({...s,pagamento:migrarStatus(s.pagamento)}));
+    }
+  }catch(e){console.warn('Não foi possível ler os dados locais',e)}
+}
+function salvar(){
+  try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Não foi possível salvar os dados neste navegador. Baixe um backup agora.')}
+  renderTudo();
+}
+const TITULOS={inicio:'Painel de gestão do trator agrícola',produtores:'Cadastro de produtores',rapido:'Lançamento rápido',servico:'Registro de serviço',historico:'Histórico de serviços do trator agrícola',admin:'Administração: balanço e despesas do trator',graficos:'Gráficos e comparações',relatorios:'Relatório geral do trator agrícola',config:'Configurações'};
+function showTab(id){
+  document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));
+  $('printTitulo').textContent=TITULOS[id]||'';$('printData').textContent='Emitido em '+dataBR(hoje());
+  if(id==='relatorios')renderRelatorio();
+  if(id==='graficos')renderGraficos();
+  if(id==='admin')renderAdmin();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
+/* ============ AUXILIARES DE DADOS ============ */
+const produtor=id=>db.produtores.find(p=>p.id===id);
+const produtorNome=id=>produtor(id)?.nome||'Produtor não encontrado';
+const localDe=s=>(s.local||'').trim()||(produtor(s.produtorId)?.local||'').trim();
+const vencido=s=>(s.pagamento==='Boleto gerado'||s.pagamento==='Boleto em aberto')&&s.vencimento&&s.vencimento<hoje();
+function totais(arr){
+  const t={n:arr.length,horas:0,total:0,'Feito':0,'Boleto gerado':0,'Boleto em aberto':0,'Pago':0};
+  for(const s of arr){t.horas+=num(s.horas);t.total+=num(s.total);t[s.pagamento]=(t[s.pagamento]||0)+num(s.total)}
+  t.areceber=t.total-t.Pago;return t;
+}
+const somaDesp=arr=>arr.reduce((a,d)=>a+num(d.valor),0);
+function localidades(){
+  const m=new Map();
+  const add=l=>{l=(l||'').trim();if(l&&!m.has(norm(l)))m.set(norm(l),l)};
+  db.produtores.forEach(p=>add(p.local));db.servicos.forEach(s=>add(localDe(s)));
+  return [...m.entries()].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR'));
+}
+const periodo=(arr,ini,fim)=>arr.filter(x=>(!ini||x.data>=ini)&&(!fim||x.data<=fim));
+
+/* agrupamento (usado em gráficos, relatórios e planilhas) */
+const GRUPOS={
+  local:{nome:'Localidade',chave:s=>{const l=localDe(s)||'Não informado';return{k:norm(l),l}}},
+  produtor:{nome:'Produtor',chave:s=>({k:s.produtorId,l:produtorNome(s.produtorId)})},
+  mes:{nome:'Mês',chave:s=>{const k=(s.data||'').slice(0,7)||'0000-00';return{k,l:mesBR(k)}}},
+  status:{nome:'Situação',chave:s=>({k:s.pagamento,l:s.pagamento})},
+  tipo:{nome:'Tipo de serviço',chave:s=>{const l=(s.descricao||'').trim()||'Não informado';return{k:norm(l),l}}}
+};
+function agrupar(arr,grupo,desp){
+  const map=new Map();
+  const get=(k,l)=>{if(!map.has(k))map.set(k,{k,label:l,horas:0,servicos:0,faturado:0,pago:0,despesas:0,_p:new Set()});return map.get(k)};
+  for(const s of arr){const {k,l}=GRUPOS[grupo].chave(s);const g=get(k,l);g.horas+=num(s.horas);g.servicos++;g.faturado+=num(s.total);g._p.add(s.produtorId);if(s.pagamento==='Pago')g.pago+=num(s.total)}
+  if(grupo==='mes'&&desp)for(const d of desp){const k=(d.data||'').slice(0,7)||'0000-00';get(k,mesBR(k)).despesas+=num(d.valor)}
+  const out=[...map.values()].map(g=>({...g,produtores:g._p.size,areceber:g.faturado-g.pago,saldo:g.pago-g.despesas}));
+  if(grupo==='local'){const cm=new Map(localidades());out.forEach(g=>{g.label=cm.get(g.k)||g.label})}
+  if(grupo==='mes')out.sort((a,b)=>a.k.localeCompare(b.k));
+  else if(grupo==='status')out.sort((a,b)=>STATUS.indexOf(a.k)-STATUS.indexOf(b.k));
+  else out.sort((a,b)=>b.horas-a.horas);
+  return out;
+}
+
+/* ============ PRODUTORES ============ */
+$('pCpf').addEventListener('input',e=>{let v=cpfLimpo(e.target.value).slice(0,11);e.target.value=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')});
+function cpfValido(c){c=cpfLimpo(c);if(c.length!==11||/^(\d)\1+$/.test(c))return false;let s=0;for(let i=0;i<9;i++)s+=Number(c[i])*(10-i);let d=(s*10)%11;if(d===10)d=0;if(d!==Number(c[9]))return false;s=0;for(let i=0;i<10;i++)s+=Number(c[i])*(11-i);d=(s*10)%11;if(d===10)d=0;return d===Number(c[10])}
+function limparProdutor(){$('formProdutor').reset();$('produtorId').value='';$('produtorTitulo').textContent='Cadastrar produtor'}
+$('formProdutor').addEventListener('submit',e=>{
+  e.preventDefault();
+  const id=$('produtorId').value,cpf=cpfLimpo($('pCpf').value);
+  if(!cpfValido(cpf)){alert('Informe um CPF válido.');return}
+  if(db.produtores.some(p=>p.cpf===cpf&&p.id!==id)){alert('Já existe um produtor cadastrado com este CPF.');return}
+  const p={id:id||uid(),nome:$('pNome').value.trim(),cpf,telefone:$('pTelefone').value.trim(),local:$('pLocal').value.trim(),apelido:$('pApelido').value.trim(),obs:$('pObs').value.trim()};
+  if(id)db.produtores=db.produtores.map(x=>x.id===id?p:x);else db.produtores.push(p);
+  salvar();limparProdutor();
+});
+function editarProdutor(id){
+  const p=produtor(id);if(!p)return;showTab('produtores');
+  $('produtorId').value=p.id;$('pNome').value=p.nome;$('pCpf').value=fmtCPF(p.cpf);$('pTelefone').value=p.telefone||'';$('pLocal').value=p.local;$('pApelido').value=p.apelido||'';$('pObs').value=p.obs||'';
+  $('produtorTitulo').textContent='Editar produtor';window.scrollTo(0,0);
+}
+function excluirProdutor(id){
+  if(db.servicos.some(s=>s.produtorId===id)){alert('Este produtor possui serviços registrados. Exclua ou altere os serviços vinculados antes de excluir o cadastro.');return}
+  if(confirm('Excluir este produtor?')){db.produtores=db.produtores.filter(p=>p.id!==id);if($('fichaCard').dataset.id===id)fecharFicha();salvar()}
+}
+function renderProdutores(){
+  const raw=$('buscaProdutor').value||'',q=norm(raw),qd=cpfLimpo(raw),soNum=qd&&/^[\d.\-\s]+$/.test(raw);
+  const arr=db.produtores.filter(p=>!q||(soNum?p.cpf.includes(qd):norm(p.nome+' '+(p.apelido||'')+' '+p.local).includes(q))).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  const st={};for(const s of db.servicos){const x=st[s.produtorId]||(st[s.produtorId]={n:0,h:0,r:0});x.n++;x.h+=num(s.horas);if(s.pagamento!=='Pago')x.r+=num(s.total)}
+  $('listaProdutores').innerHTML=arr.length?`<div class="tablewrap"><table><thead><tr><th>Produtor</th><th>CPF</th><th>Comunidade / endereço</th><th>Telefone</th><th>Serviços</th><th>Horas</th><th>A receber</th><th class="no-print">Ações</th></tr></thead><tbody>${arr.map(p=>{const x=st[p.id]||{n:0,h:0,r:0};return`<tr><td>${esc(p.nome)}${p.apelido?`<div class="muted" style="font-size:12px">“${esc(p.apelido)}”</div>`:''}</td><td>${esc(fmtCPF(p.cpf))}</td><td>${esc(p.local)}</td><td>${esc(p.telefone||'—')}</td><td>${x.n}</td><td>${horasBR(x.h)}</td><td>${moeda(x.r)}</td><td class="no-print"><button class="btn secondary" onclick="verFicha('${p.id}')">Ficha</button> <button class="btn secondary" onclick="editarProdutor('${p.id}')">Editar</button> <button class="btn danger" onclick="excluirProdutor('${p.id}')">Excluir</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nenhum produtor encontrado.</div>';
+  const cur=$('sProdutor').value;
+  $('sProdutor').innerHTML='<option value="">Selecione um produtor</option>'+db.produtores.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(p=>`<option value="${p.id}">${esc(p.nome)}${p.apelido?' ('+esc(p.apelido)+')':''} — ${esc(p.local)}</option>`).join('');
+  $('sProdutor').value=cur;
+}
+function verFicha(id){
+  const p=produtor(id);if(!p)return;
+  const arr=db.servicos.filter(s=>s.produtorId===id).sort((a,b)=>b.data.localeCompare(a.data)),t=totais(arr);
+  const c=$('fichaCard');c.hidden=false;c.dataset.id=id;
+  c.innerHTML=`<div class="toolbar"><h2>Ficha do produtor: ${esc(p.nome)}</h2><div class="actions no-print" style="margin:0"><button class="btn" onclick="imprimirFicha()">Imprimir ficha</button><button class="btn secondary" onclick="fecharFicha()">Fechar</button></div></div>
+  <p class="muted">CPF ${esc(fmtCPF(p.cpf))} · ${esc(p.local)}${p.telefone?' · '+esc(p.telefone):''}</p>
+  <div class="grid" style="margin-bottom:14px"><div><small class="muted">Serviços</small><h3>${t.n}</h3></div><div><small class="muted">Horas</small><h3>${horasBR(t.horas)}</h3></div><div><small class="muted">Valor total</small><h3>${moeda(t.total)}</h3></div><div><small class="muted">A receber</small><h3>${moeda(t.areceber)}</h3></div></div>${tabelaServicos(arr,{edit:false})}`;
+  c.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function fecharFicha(){const c=$('fichaCard');c.hidden=true;c.innerHTML='';c.dataset.id=''}
+function imprimirFicha(){$('printTitulo').textContent='Ficha do produtor';document.body.classList.add('ficha-print');window.print()}
+window.addEventListener('afterprint',()=>document.body.classList.remove('ficha-print'));
+
+/* ============ SERVIÇOS ============ */
+function atualizarTotal(){$('sTotal').value=moeda(num($('sHoras').value)*num($('sTarifa').value))}
+function atualizarCamposPagamento(){
+  const st=$('sPagamento').value;
+  $('grpBoleto').hidden=$('grpVenc').hidden=(st==='Feito');
+  $('grpDataPag').hidden=(st!=='Pago');
+  if(st==='Pago'&&!$('sDataPag').value)$('sDataPag').value=hoje();
+}
+$('sHoras').addEventListener('input',atualizarTotal);$('sTarifa').addEventListener('input',atualizarTotal);
+$('sPagamento').addEventListener('change',atualizarCamposPagamento);
+$('sLocal').addEventListener('input',()=>{$('sLocal').dataset.auto=''});
+$('sProdutor').addEventListener('change',()=>{
+  const p=produtor($('sProdutor').value);
+  if(p&&(!$('sLocal').value.trim()||$('sLocal').dataset.auto==='1')){$('sLocal').value=p.local;$('sLocal').dataset.auto='1'}
+});
+function limparServico(){
+  $('formServico').reset();$('servicoId').value='';$('sData').value=hoje();$('sTarifa').value=db.config.tarifa||0;$('sTarifa').readOnly=db.config.travarTarifa!==false;
+  $('sPagamento').value='Feito';$('sLocal').dataset.auto='';$('servicoTitulo').textContent='Registrar serviço';
+  atualizarTotal();atualizarCamposPagamento();
+}
+$('formServico').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!produtor($('sProdutor').value)){alert('Cadastre ou selecione um produtor.');return}
+  const horas=num($('sHoras').value),tarifa=num($('sTarifa').value);
+  if(horas<=0){alert('Informe uma quantidade de horas maior que zero.');return}
+  const st=$('sPagamento').value,id=$('servicoId').value;
+  const s={id:id||uid(),produtorId:$('sProdutor').value,data:$('sData').value,local:$('sLocal').value.trim(),horas,tarifa,total:Math.round(horas*tarifa*100)/100,pagamento:st,
+    boleto:st==='Feito'?'':$('sBoleto').value.trim(),vencimento:st==='Feito'?'':$('sVenc').value,dataPagamento:st==='Pago'?$('sDataPag').value:'',
+    descricao:$('sDescricao').value.trim(),obs:$('sObs').value.trim()};
+  if(id)db.servicos=db.servicos.map(x=>x.id===id?s:x);else db.servicos.push(s);
+  salvar();limparServico();showTab('historico');
+});
+function editarServico(id){
+  const s=db.servicos.find(x=>x.id===id);if(!s)return;showTab('servico');
+  $('servicoId').value=s.id;$('sProdutor').value=s.produtorId;$('sData').value=s.data;$('sLocal').value=s.local||'';$('sLocal').dataset.auto='';
+  $('sHoras').value=s.horas;$('sTarifa').value=s.tarifa;$('sTarifa').readOnly=false;$('sPagamento').value=s.pagamento;$('sBoleto').value=s.boleto||'';$('sVenc').value=s.vencimento||'';$('sDataPag').value=s.dataPagamento||'';
+  $('sDescricao').value=s.descricao||'';$('sObs').value=s.obs||'';$('servicoTitulo').textContent='Editar serviço';
+  atualizarTotal();atualizarCamposPagamento();
+}
+function excluirServico(id){if(confirm('Excluir este registro de serviço?')){db.servicos=db.servicos.filter(s=>s.id!==id);salvar()}}
+function mudarStatus(id,novo){
+  const s=db.servicos.find(x=>x.id===id);if(!s)return;
+  s.pagamento=novo;
+  if(novo==='Pago'&&!s.dataPagamento)s.dataPagamento=hoje();
+  if(novo!=='Pago')s.dataPagamento='';
+  if(novo==='Feito'){s.boleto='';s.vencimento=''}
+  salvar();
+}
+function tabelaServicos(arr,o={}){
+  const edit=o.edit!==false;
+  if(!arr.length)return'<div class="empty">Nenhum serviço encontrado.</div>';
+  const t=totais(arr);
+  return`<div class="tablewrap"><table><thead><tr><th>Data</th><th>Produtor</th><th>Local</th><th>Tipo</th><th>Horas</th><th>Valor</th><th>Situação</th>${edit?'<th class="no-print">Ações</th>':''}</tr></thead><tbody>${arr.map(s=>{
+    const sit=edit?`<span class="print-only">${esc(s.pagamento)}</span><select class="status no-print ${PILL[s.pagamento]}" onchange="mudarStatus('${s.id}',this.value)">${STATUS.map(x=>`<option${x===s.pagamento?' selected':''}>${x}</option>`).join('')}</select>`:`<span class="pill ${PILL[s.pagamento]}">${esc(s.pagamento)}</span>`;
+    const extra=(vencido(s)?'<div><span class="pill venc">vencido</span></div>':'')+((s.vencimento&&s.pagamento!=='Pago'&&s.pagamento!=='Feito')?`<div class="muted" style="font-size:12px">venc. ${dataBR(s.vencimento)}</div>`:'');
+    return`<tr><td>${dataBR(s.data)}</td><td>${esc(produtorNome(s.produtorId))}</td><td>${esc(localDe(s)||'—')}</td><td>${esc(s.descricao||'—')}</td><td>${horasBR(s.horas)}</td><td>${moeda(s.total)}</td><td>${sit}${extra}</td>${edit?`<td class="no-print"><button class="btn secondary" onclick="editarServico('${s.id}')">Editar</button> <button class="btn danger" onclick="excluirServico('${s.id}')">Excluir</button></td>`:''}</tr>`}).join('')}</tbody><tfoot><tr><td colspan="4"><strong>Total (${arr.length} serviço${arr.length>1?'s':''})</strong></td><td><strong>${horasBR(t.horas)}</strong></td><td><strong>${moeda(t.total)}</strong></td><td${edit?' colspan="2"':''}></td></tr></tfoot></table></div>`;
+}
+
+/* ============ HISTÓRICO / BUSCA ============ */
+function servicosFiltrados(){
+  const raw=$('hBusca').value||'',q=norm(raw),qd=cpfLimpo(raw),soNum=qd&&/^[\d.\-\s]+$/.test(raw);
+  const loc=$('hLocal').value,ini=$('hInicio').value,fim=$('hFim').value,sit=$('hSituacao').value;
+  return db.servicos.filter(s=>{
+    const p=produtor(s.produtorId)||{};
+    if(q&&!(soNum?(p.cpf||'').includes(qd):norm(p.nome+' '+(p.apelido||'')).includes(q)))return false;
+    if(loc&&norm(localDe(s))!==loc)return false;
+    if(ini&&s.data<ini)return false;if(fim&&s.data>fim)return false;
+    if(sit==='__vencido'){if(!vencido(s))return false}else if(sit&&s.pagamento!==sit)return false;
+    return true;
+  }).sort((a,b)=>b.data.localeCompare(a.data));
+}
+function limparFiltros(){['hBusca','hLocal','hInicio','hFim','hSituacao'].forEach(i=>$(i).value='');renderHistorico()}
+function renderHistorico(){
+  const arr=servicosFiltrados(),t=totais(arr);
+  $('hResumo').innerHTML=`<strong>${arr.length}</strong> serviço(s) · <strong>${horasBR(t.horas)}</strong> · faturado <strong>${moeda(t.total)}</strong> · pago <strong>${moeda(t.Pago)}</strong> · a receber <strong>${moeda(t.areceber)}</strong>`;
+  $('listaServicos').innerHTML=tabelaServicos(arr);
+}
+function selectOpcoes(id,primeira,itens,extra){
+  const el=$(id),cur=el.value;
+  el.innerHTML=`<option value="">${primeira}</option>`+(extra||'')+itens.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  el.value=cur;
+}
+function popularListas(){
+  const locs=localidades();
+  selectOpcoes('hLocal','Todas as localidades',locs);
+  $('listaLocais').innerHTML=locs.map(([,l])=>`<option value="${esc(l)}">`).join('');
+  const tipos=new Map();['Aração','Gradagem','Preparo do solo'].forEach(t=>tipos.set(norm(t),t));
+  db.servicos.forEach(s=>{const t=(s.descricao||'').trim();if(t&&!tipos.has(norm(t)))tipos.set(norm(t),t)});
+  $('listaTipos').innerHTML=[...tipos.values()].map(t=>`<option value="${esc(t)}">`).join('');
+}
+
+/* ============ ADMINISTRAÇÃO ============ */
+function limparDespesa(){$('formDespesa').reset();$('despesaId').value='';$('eData').value=hoje();$('despesaTitulo').textContent='Lançar despesa'}
+$('formDespesa').addEventListener('submit',e=>{
+  e.preventDefault();
+  const valor=num($('eValor').value);if(valor<=0){alert('Informe um valor maior que zero.');return}
+  const id=$('despesaId').value;
+  const d={id:id||uid(),data:$('eData').value,categoria:$('eCategoria').value,descricao:$('eDescricao').value.trim(),valor:Math.round(valor*100)/100,obs:$('eObs').value.trim()};
+  if(id)db.despesas=db.despesas.map(x=>x.id===id?d:x);else db.despesas.push(d);
+  salvar();limparDespesa();
+});
+function editarDespesa(id){
+  const d=db.despesas.find(x=>x.id===id);if(!d)return;showTab('admin');
+  $('despesaId').value=d.id;$('eData').value=d.data;$('eCategoria').value=d.categoria;$('eDescricao').value=d.descricao;$('eValor').value=d.valor;$('eObs').value=d.obs||'';
+  $('despesaTitulo').textContent='Editar despesa';$('formDespesa').scrollIntoView({behavior:'smooth'});
+}
+function excluirDespesa(id){if(confirm('Excluir esta despesa?')){db.despesas=db.despesas.filter(d=>d.id!==id);salvar()}}
+function despesasLista(){const cat=$('aCategoria').value;return periodo(db.despesas,$('aInicio').value,$('aFim').value).filter(d=>!cat||d.categoria===cat).sort((a,b)=>b.data.localeCompare(a.data))}
+const cartao=(rot,val,neg)=>`<div class="card metric" style="margin:0"><small>${rot}</small><strong class="${neg?'neg':''}">${val}</strong></div>`;
+function renderAdmin(){
+  const ini=$('aInicio').value,fim=$('aFim').value;
+  const sv=periodo(db.servicos,ini,fim),dp=periodo(db.despesas,ini,fim),t=totais(sv),d=somaDesp(dp),saldo=t.Pago-d;
+  const porCat=CATEGORIAS.map(c=>`${c}: <strong>${moeda(somaDesp(dp.filter(x=>x.categoria===c)))}</strong>`).join(' · ');
+  $('adminResumo').innerHTML=`<div class="grid">${cartao('Faturado (serviços)',moeda(t.total))}${cartao('Recebido (pago)',moeda(t.Pago))}${cartao('A receber',moeda(t.areceber))}${cartao('Despesas',moeda(d))}</div>
+  <div class="grid" style="margin-top:12px">${cartao('Saldo (pago − despesas)',moeda(saldo),saldo<0)}${cartao('Resultado previsto (faturado − despesas)',moeda(t.total-d),t.total-d<0)}${cartao('Custo registrado por hora',t.horas?moeda(d/t.horas):'—')}${cartao('Valor médio cobrado por hora',t.horas?moeda(t.total/t.horas):'—')}</div>
+  <p style="margin:12px 0 0">Despesas por categoria no período: ${porCat}</p>`;
+  const arr=despesasLista();
+  $('listaDespesas').innerHTML=arr.length?`<div class="tablewrap"><table><thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Valor</th><th>Observações</th><th class="no-print">Ações</th></tr></thead><tbody>${arr.map(x=>`<tr><td>${dataBR(x.data)}</td><td>${esc(x.categoria)}</td><td>${esc(x.descricao)}</td><td>${moeda(x.valor)}</td><td>${esc(x.obs||'—')}</td><td class="no-print"><button class="btn secondary" onclick="editarDespesa('${x.id}')">Editar</button> <button class="btn danger" onclick="excluirDespesa('${x.id}')">Excluir</button></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3"><strong>Total (${arr.length})</strong></td><td><strong>${moeda(somaDesp(arr))}</strong></td><td colspan="2"></td></tr></tfoot></table></div>`:'<div class="empty">Nenhuma despesa lançada no período.</div>';
+}
+
+/* ============ PAINEL ============ */
+function renderInicio(){
+  const t=totais(db.servicos),d=somaDesp(db.despesas);
+  $('mProdutores').textContent=db.produtores.length;$('mServicos').textContent=db.servicos.length;$('mHoras').textContent=horasBR(t.horas);$('mReceber').textContent=moeda(t.areceber);
+  $('fTotal').textContent=moeda(t.total);$('fPago').textContent=moeda(t.Pago);$('fFeito').textContent=moeda(t.Feito);$('fGerado').textContent=moeda(t['Boleto gerado']);$('fAberto').textContent=moeda(t['Boleto em aberto']);$('fDesp').textContent=moeda(d);$('fSaldo').textContent=moeda(t.Pago-d);
+  let al='';
+  const venc=db.servicos.filter(vencido);
+  if(venc.length)al+=`<div class="notice danger">⚠ ${venc.length} boleto(s) vencido(s), somando ${moeda(venc.reduce((a,s)=>a+num(s.total),0))}. <a href="#" onclick="verVencidos();return false">Ver quais</a></div>`;
+  if(db.produtores.length+db.servicos.length>0){
+    const u=db.config.ultimoBackup,dias=u?Math.floor((Date.parse(hoje())-Date.parse(u))/864e5):null;
+    if(dias===null||dias>14)al+=`<div class="notice">Faça um backup: ${dias===null?'nenhum backup foi baixado ainda':'o último foi há '+dias+' dias'}. Os dados ficam só neste navegador. <a href="#" onclick="showTab('config');return false">Ir para backup</a></div>`;
+  }
+  $('alertas').innerHTML=al;
+  const top=agrupar(db.servicos,'local').slice(0,5);
+  $('topLocais').innerHTML=top.length?svgBarrasH(top.map(x=>x.label),top.map(x=>x.horas),METRICAS.horas,METRICAS.horas.cor):'<div class="empty">Ainda não há serviços registrados.</div>';
+  $('recentes').innerHTML=tabelaServicos(db.servicos.slice().sort((a,b)=>b.data.localeCompare(a.data)).slice(0,5),{edit:false});
+}
+function verVencidos(){showTab('historico');limparFiltros();$('hSituacao').value='__vencido';renderHistorico()}
+
+/* ============ RELATÓRIO ============ */
+function tabelaResumo(dados,nomeGrupo,comProd){
+  if(!dados.length)return'<p class="muted">Sem registros no período.</p>';
+  const sm=k=>dados.reduce((a,g)=>a+g[k],0);
+  return`<div class="tablewrap"><table><thead><tr><th>${nomeGrupo}</th>${comProd?'<th>Produtores</th>':''}<th>Serviços</th><th>Horas</th><th>Faturado</th><th>Pago</th><th>A receber</th></tr></thead><tbody>${dados.map(g=>`<tr><td>${esc(g.label)}</td>${comProd?`<td>${g.produtores}</td>`:''}<td>${g.servicos}</td><td>${horasBR(g.horas)}</td><td>${moeda(g.faturado)}</td><td>${moeda(g.pago)}</td><td>${moeda(g.areceber)}</td></tr>`).join('')}</tbody><tfoot><tr><td><strong>Total</strong></td>${comProd?'<td></td>':''}<td><strong>${sm('servicos')}</strong></td><td><strong>${horasBR(sm('horas'))}</strong></td><td><strong>${moeda(sm('faturado'))}</strong></td><td><strong>${moeda(sm('pago'))}</strong></td><td><strong>${moeda(sm('areceber'))}</strong></td></tr></tfoot></table></div>`;
+}
+function renderRelatorio(){
+  const ini=$('rInicio').value,fim=$('rFim').value,arr=periodo(db.servicos,ini,fim).sort((a,b)=>b.data.localeCompare(a.data)),dp=periodo(db.despesas,ini,fim),t=totais(arr),d=somaDesp(dp);
+  $('relatorioConteudo').innerHTML=`<p class="muted">Período: ${ini?dataBR(ini):'início'} até ${fim?dataBR(fim):'hoje'}</p>
+  <div class="grid"><div><small class="muted">Serviços</small><h3>${t.n}</h3></div><div><small class="muted">Horas</small><h3>${horasBR(t.horas)}</h3></div><div><small class="muted">Valor faturado</small><h3>${moeda(t.total)}</h3></div><div><small class="muted">Pago</small><h3>${moeda(t.Pago)}</h3></div><div><small class="muted">Feito (sem boleto)</small><h3>${moeda(t.Feito)}</h3></div><div><small class="muted">Boleto gerado</small><h3>${moeda(t['Boleto gerado'])}</h3></div><div><small class="muted">Boleto em aberto</small><h3>${moeda(t['Boleto em aberto'])}</h3></div><div><small class="muted">Despesas (operador e peças)</small><h3>${moeda(d)}</h3></div><div><small class="muted">Saldo (pago − despesas)</small><h3>${moeda(t.Pago-d)}</h3></div></div>
+  <hr><h3>Por comunidade / localidade</h3>${tabelaResumo(agrupar(arr,'local'),'Localidade',true)}
+  <hr><h3>Por produtor</h3>${tabelaResumo(agrupar(arr,'produtor'),'Produtor',false)}
+  <hr><h3>Despesas no período</h3>${dp.length?`<div class="tablewrap"><table><thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Valor</th></tr></thead><tbody>${dp.sort((a,b)=>a.data.localeCompare(b.data)).map(x=>`<tr><td>${dataBR(x.data)}</td><td>${esc(x.categoria)}</td><td>${esc(x.descricao)}</td><td>${moeda(x.valor)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3"><strong>Total</strong></td><td><strong>${moeda(d)}</strong></td></tr></tfoot></table></div>`:'<p class="muted">Sem despesas no período.</p>'}
+  <hr><h3>Detalhamento dos serviços</h3>${tabelaServicos(arr,{edit:false})}`;
+}
+['rInicio','rFim'].forEach(i=>$(i).addEventListener('input',renderRelatorio));
+['aInicio','aFim','aCategoria'].forEach(i=>$(i).addEventListener('input',renderAdmin));
+['hBusca','hLocal','hInicio','hFim','hSituacao'].forEach(i=>$(i).addEventListener('input',renderHistorico));
+$('buscaProdutor').addEventListener('input',renderProdutores);
+
+/* ============ GRÁFICOS (SVG puro, funciona sem internet) ============ */
+const METRICAS={
+  horas:{nome:'Horas trabalhadas',tipo:'horas',cor:'#176b45'},
+  servicos:{nome:'Nº de serviços',tipo:'int',cor:'#2f80c9'},
+  produtores:{nome:'Produtores atendidos',tipo:'int',cor:'#0f766e'},
+  faturado:{nome:'Valor faturado (R$)',tipo:'moeda',cor:'#d98a00'},
+  pago:{nome:'Valor pago (R$)',tipo:'moeda',cor:'#218653'},
+  areceber:{nome:'Valor a receber (R$)',tipo:'moeda',cor:'#b42318'},
+  despesas:{nome:'Despesas (R$)',tipo:'moeda',cor:'#8a4fbf',soMes:true},
+  saldo:{nome:'Saldo: pago − despesas (R$)',tipo:'moeda',cor:'#64748b',soMes:true}
+};
+const PALETA=['#176b45','#2f80c9','#d98a00','#8a4fbf','#c2410c','#0f766e','#b42318','#64748b'];
+function fmtM(m,v){return m.tipo==='moeda'?moeda(v):m.tipo==='horas'?horasBR(v):num(v).toLocaleString('pt-BR',{maximumFractionDigits:0})}
+function fmtCurto(m,v){
+  const a=Math.abs(v);let t;
+  if(m.tipo==='moeda')t=a>=1000?'R$ '+(a/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':'R$ '+a.toLocaleString('pt-BR',{maximumFractionDigits:0});
+  else if(m.tipo==='horas')t=a.toLocaleString('pt-BR',{maximumFractionDigits:1})+' h';
+  else t=a.toLocaleString('pt-BR',{maximumFractionDigits:0});
+  return(v<0?'−':'')+t;
+}
+const svgAbre=(W,H)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="max-width:100%;height:auto" font-family="Arial, Helvetica, sans-serif" font-size="12"><rect width="${W}" height="${H}" fill="#ffffff"/>`;
+function svgBarrasH(labels,vals,m,cor){
+  const rowH=28,L=180,R=110,W=660,H=labels.length*rowH+12,bw=W-L-R;
+  const lo=Math.min(0,...vals),hi=Math.max(0,...vals),span=(hi-lo)||1,x0=L+(-lo)/span*bw;
+  let s=svgAbre(W,H);
+  labels.forEach((lb,i)=>{
+    const v=vals[i],y=6+i*rowH,w=Math.abs(v)/span*bw,x=v>=0?x0:x0-w;
+    s+=`<text x="${L-8}" y="${y+rowH/2+4}" text-anchor="end" fill="#1f2d25">${esc(trunc(lb,27))}</text>`;
+    s+=`<rect x="${x}" y="${y+3}" width="${Math.max(w,v?1.5:0)}" height="${rowH-8}" rx="3" fill="${cor}"><title>${esc(lb)}: ${esc(fmtM(m,v))}</title></rect>`;
+    s+=`<text x="${Math.max(x0,x+w)+6}" y="${y+rowH/2+4}" fill="#435249">${esc(fmtCurto(m,v))}</text>`;
+  });
+  if(lo<0)s+=`<line x1="${x0}" x2="${x0}" y1="0" y2="${H}" stroke="#9aa89f"/>`;
+  return s+'</svg>';
+}
+function svgColunas(labels,vals,m,cor,linha){
+  const n=labels.length,cw=Math.max(56,Math.min(96,720/n)),T=28,B=80,Lp=12,Rp=12,W=Math.max(620,Lp+Rp+n*cw),H=300,ch=H-T-B;
+  const lo=Math.min(0,...vals),hi=Math.max(0,...vals),span=(hi-lo)||1,y0=T+hi/span*ch;
+  let s=svgAbre(W,H)+`<line x1="${Lp}" x2="${W-Rp}" y1="${y0}" y2="${y0}" stroke="#9aa89f"/>`;
+  const pts=labels.map((lb,i)=>{const v=vals[i],h=Math.abs(v)/span*ch;return{cx:Lp+i*cw+cw/2,v,h,yv:v>=0?y0-h:y0+h,lb}});
+  if(linha){
+    s+=`<polyline points="${pts.map(p=>p.cx+','+p.yv).join(' ')}" fill="none" stroke="${cor}" stroke-width="2.5"/>`;
+    pts.forEach(p=>{s+=`<circle cx="${p.cx}" cy="${p.yv}" r="4" fill="${cor}"><title>${esc(p.lb)}: ${esc(fmtM(m,p.v))}</title></circle>`});
+  }else pts.forEach(p=>{s+=`<rect x="${p.cx-cw*.3}" y="${p.v>=0?y0-p.h:y0}" width="${cw*.6}" height="${Math.max(p.h,p.v?1.5:0)}" rx="2" fill="${cor}"><title>${esc(p.lb)}: ${esc(fmtM(m,p.v))}</title></rect>`});
+  pts.forEach(p=>{
+    s+=`<text x="${p.cx}" y="${p.v>=0?p.yv-6:p.yv+14}" text-anchor="middle" fill="#435249" font-size="11">${esc(fmtCurto(m,p.v))}</text>`;
+    s+=`<text transform="translate(${p.cx},${H-B+16}) rotate(-35)" text-anchor="end" fill="#1f2d25">${esc(trunc(p.lb,18))}</text>`;
+  });
+  return s+'</svg>';
+}
+function svgPizza(labels,vals,m){
+  let it=labels.map((l,i)=>({l,v:vals[i]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+  if(it.length>8){const r=it.slice(7).reduce((a,x)=>a+x.v,0);it=it.slice(0,7);it.push({l:'Outros',v:r})}
+  const tot=it.reduce((a,x)=>a+x.v,0);
+  if(!tot)return'<div class="empty">Sem valores positivos para montar a pizza.</div>';
+  const W=660,H=Math.max(250,it.length*26+30),cx=125,cy=H/2,r=105;
+  let s=svgAbre(W,H),ang=-Math.PI/2;
+  it.forEach((x,i)=>{
+    const f=x.v/tot,cor=PALETA[i%PALETA.length],a2=ang+f*2*Math.PI;
+    if(f>=0.9999)s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${cor}"><title>${esc(x.l)}: ${esc(fmtM(m,x.v))}</title></circle>`;
+    else s+=`<path d="M${cx},${cy} L${cx+r*Math.cos(ang)},${cy+r*Math.sin(ang)} A${r},${r} 0 ${f>.5?1:0} 1 ${cx+r*Math.cos(a2)},${cy+r*Math.sin(a2)} Z" fill="${cor}" stroke="#fff" stroke-width="1.5"><title>${esc(x.l)}: ${esc(fmtM(m,x.v))}</title></path>`;
+    ang=a2;
+    const ly=24+i*26;
+    s+=`<rect x="270" y="${ly-11}" width="14" height="14" rx="3" fill="${cor}"/><text x="292" y="${ly}" fill="#1f2d25">${esc(trunc(x.l,26))} — ${(f*100).toLocaleString('pt-BR',{maximumFractionDigits:1})}% (${esc(fmtCurto(m,x.v))})</text>`;
+  });
+  return s+'</svg>';
+}
+function desenhar(tipo,labels,vals,m){
+  if(tipo==='pizza')return svgPizza(labels,vals,m);
+  if(tipo==='colunas')return svgColunas(labels,vals,m,m.cor,false);
+  if(tipo==='linhas')return svgColunas(labels,vals,m,m.cor,true);
+  return svgBarrasH(labels,vals,m,m.cor);
+}
+let ultimoGrafico=null;
+function montarControlesGraficos(){
+  $('gGrupo').innerHTML=Object.entries(GRUPOS).map(([k,g])=>`<option value="${k}">${g.nome}</option>`).join('');
+  $('gSituacao').innerHTML='<option value="">Todas as situações</option>'+STATUS.map(x=>`<option>${x}</option>`).join('');
+  $('gMetricas').innerHTML=Object.entries(METRICAS).map(([k,m])=>`<label class="chk"><input type="checkbox" value="${k}"${k==='horas'?' checked':''}> ${m.nome}</label>`).join('');
+  document.querySelectorAll('#gMetricas input').forEach(i=>i.addEventListener('change',renderGraficos));
+  ['gGrupo','gTipo','gMax','gInicio','gFim','gSituacao'].forEach(i=>$(i).addEventListener('input',()=>{ajustarMetricas();renderGraficos()}));
+  ajustarMetricas();
+}
+function ajustarMetricas(){
+  const mes=$('gGrupo').value==='mes';
+  document.querySelectorAll('#gMetricas input').forEach(i=>{
+    const m=METRICAS[i.value];
+    if(m.soMes){i.disabled=!mes;if(!mes)i.checked=false;i.parentElement.style.opacity=mes?1:.45}
+  });
+}
+function predefinir(grupo,mets,tipo){
+  $('gGrupo').value=grupo;$('gTipo').value=tipo;ajustarMetricas();
+  document.querySelectorAll('#gMetricas input').forEach(i=>i.checked=mets.includes(i.value));
+  renderGraficos();
+}
+function renderGraficos(){
+  if(!$('graficos').classList.contains('active')&&ultimoGrafico!==null)return;
+  const grupo=$('gGrupo').value,tipo=$('gTipo').value,max=Number($('gMax').value),ini=$('gInicio').value,fim=$('gFim').value,sit=$('gSituacao').value;
+  const mets=[...document.querySelectorAll('#gMetricas input:checked')].map(i=>i.value);
+  const sv=periodo(db.servicos,ini,fim).filter(s=>!sit||s.pagamento===sit),dp=periodo(db.despesas,ini,fim);
+  let dados=agrupar(sv,grupo,grupo==='mes'?dp:null);
+  if(!mets.length){$('gGraficos').innerHTML='<div class="empty">Marque ao menos uma variável para comparar.</div>';$('gTabela').innerHTML='';ultimoGrafico=null;return}
+  if(!dados.length){$('gGraficos').innerHTML='<div class="empty">Não há dados para os filtros escolhidos.</div>';$('gTabela').innerHTML='';ultimoGrafico=null;return}
+  const todos=dados;
+  if(grupo!=='mes'&&grupo!=='status'){dados=dados.slice().sort((a,b)=>b[mets[0]]-a[mets[0]]);if(max)dados=dados.slice(0,max)}
+  const nomeG=GRUPOS[grupo].nome.toLowerCase();
+  $('gGraficos').innerHTML=mets.map((k,i)=>`<div class="chartbox"><div class="toolbar" style="margin-bottom:6px"><h3 style="margin:0">${METRICAS[k].nome} por ${nomeG}</h3><button class="btn secondary no-print" onclick="baixarPNG(${i},'grafico_${k}_por_${grupo}')">Baixar PNG</button></div><div id="gSvg${i}">${desenhar(tipo,dados.map(d=>d.label),dados.map(d=>d[k]),METRICAS[k])}</div></div>`).join('');
+  $('gPrintInfo').innerHTML=`Período: ${ini?dataBR(ini):'início'} até ${fim?dataBR(fim):'hoje'}${sit?' · Situação: '+esc(sit):''}`;
+  const aditiva=k=>k!=='produtores';
+  $('gTabela').innerHTML=`<div class="tablewrap"><table><thead><tr><th>${GRUPOS[grupo].nome}</th>${mets.map(k=>`<th>${METRICAS[k].nome}</th>`).join('')}</tr></thead><tbody>${dados.map(d=>`<tr><td>${esc(d.label)}</td>${mets.map(k=>`<td>${fmtM(METRICAS[k],d[k])}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td><strong>Total${dados.length<todos.length?' (todos os '+todos.length+' itens)':''}</strong></td>${mets.map(k=>`<td><strong>${aditiva(k)?fmtM(METRICAS[k],todos.reduce((a,d)=>a+d[k],0)):'—'}</strong></td>`).join('')}</tr></tfoot></table></div>${dados.length<todos.length?`<p class="muted" style="font-size:12px">Exibindo ${dados.length} de ${todos.length} itens (ordenados por “${METRICAS[mets[0]].nome}”). Para ver todos, altere “Mostrar no máximo”.</p>`:''}`;
+  ultimoGrafico={grupo,mets,dados:todos};
+}
+function baixarPNG(i,nome){
+  const svg=document.querySelector('#gSvg'+i+' svg');if(!svg){alert('Este gráfico não pode ser exportado como imagem.');return}
+  const w=+svg.getAttribute('width'),h=+svg.getAttribute('height');
+  const img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>baixarBlob(nome+'.png',b))};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
+}
+
+/* ============ EXCEL (.xlsx real, sem bibliotecas externas) ============ */
+const CRC_T=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_T[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zipar(files){
+  const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+  const enc=new TextEncoder(),partes=[],central=[];let off=0;
+  for(const f of files){
+    const nome=enc.encode(f.name),crc=crc32(f.data),tam=f.data.length;
+    const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(tam),...u32(tam),...u16(nome.length),...u16(0)]);
+    partes.push(lh,nome,f.data);
+    central.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(tam),...u32(tam),...u16(nome.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nome);
+    off+=lh.length+nome.length+tam;
+  }
+  const cdTam=central.reduce((a,x)=>a+x.length,0);
+  const fim=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cdTam),...u32(off),...u16(0)]);
+  return new Blob([...partes,...central,fim],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const xe=s=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function colLetra(i){let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+const ESTILO={t:0,data:2,'$':3,n1:4,int:5};
+function serialData(iso){const [a,m,d]=String(iso).split('-').map(Number);if(!a||!m||!d)return null;return Math.round((Date.UTC(a,m-1,d)-Date.UTC(1899,11,30))/864e5)}
+function celulaX(v,fmt,ref){
+  if(v&&typeof v==='object'){fmt=v.fmt||fmt;v=v.v}
+  if(v===null||v===undefined||v==='')return'';
+  if(fmt==='t'||typeof v==='string'&&fmt!=='data')return`<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+  if(fmt==='data'){const n=serialData(v);return n===null?'':`<c r="${ref}" s="2"><v>${n}</v></c>`}
+  const n=Number(v);return Number.isFinite(n)?`<c r="${ref}" s="${ESTILO[fmt]||0}"><v>${n}</v></c>`:'';
+}
+function xmlPlanilha(sh){
+  const cab=sh.cols.map((c,i)=>`<c r="${colLetra(i)}1" s="1" t="inlineStr"><is><t>${xe(c[0])}</t></is></c>`).join('');
+  let rows=`<row r="1" ht="32" customHeight="1">${cab}</row>`;
+  sh.linhas.forEach((l,ri)=>{const r=ri+2;rows+=`<row r="${r}">${l.map((v,i)=>celulaX(v,sh.cols[i][1],colLetra(i)+r)).join('')}</row>`});
+  const ult=sh.linhas.length+1;
+  if(sh.totais&&sh.linhas.length){
+    const r=ult+2;let cs=`<c r="A${r}" s="6" t="inlineStr"><is><t>TOTAL</t></is></c>`;
+    for(const i of sh.totais){
+      const soma=sh.linhas.reduce((a,l)=>a+(Number(l[i])||0),0),L=colLetra(i);
+      cs+=`<c r="${L}${r}" s="${ESTILO[sh.cols[i][1]]||0}"><f>SUM(${L}2:${L}${ult})</f><v>${soma}</v></c>`;
+    }
+    rows+=`<row r="${r}">${cs}</row>`;
+  }
+  const cols=sh.cols.map((c,i)=>`<col min="${i+1}" max="${i+1}" width="${c[2]||16}" customWidth="1"/>`).join('');
+  const filtro=sh.filtro===false?'':`<autoFilter ref="A1:${colLetra(sh.cols.length-1)}${ult}"/>`;
+  return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${rows}</sheetData>${filtro}</worksheet>`;
+}
+const XML_ESTILOS=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="&quot;R$&quot;\\ #,##0.00"/><numFmt numFmtId="165" formatCode="#,##0.0"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF176B45"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="1" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+function montarXlsx(sheets){
+  const enc=new TextEncoder(),R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const nomes=sheets.map(s=>s.nome.replace(/[\[\]:*?\/\\]/g,' ').slice(0,31));
+  const f=[
+    {name:'[Content_Types].xml',data:enc.encode(`${H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`)},
+    {name:'_rels/.rels',data:enc.encode(`${H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`)},
+    {name:'xl/workbook.xml',data:enc.encode(`${H}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${R}"><sheets>${nomes.map((n,i)=>`<sheet name="${xe(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`)},
+    {name:'xl/_rels/workbook.xml.rels',data:enc.encode(`${H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`)},
+    {name:'xl/styles.xml',data:enc.encode(XML_ESTILOS)},
+    ...sheets.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:enc.encode(xmlPlanilha(s))}))
+  ];
+  return zipar(f);
+}
+function baixarBlob(nome,blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function baixarArquivo(nome,conteudo,tipo){baixarBlob(nome,new Blob([conteudo],{type:tipo}))}
+
+/* planilhas (abas) */
+function shServicos(arr){
+  const o=arr.slice().sort((a,b)=>a.data.localeCompare(b.data));
+  return{nome:'Serviços',cols:[['Data','data',12],['Produtor','t',32],['CPF','t',16],['Localidade','t',28],['Tipo de serviço','t',22],['Horas','n1',10],['Valor por hora','$',14],['Valor total','$',15],['Situação','t',18],['Nº do boleto','t',16],['Vencimento','data',13],['Data do pagamento','data',16],['Observações','t',36]],
+    linhas:o.map(s=>{const p=produtor(s.produtorId)||{};return[s.data,p.nome||'',p.cpf?fmtCPF(p.cpf):'',localDe(s),s.descricao||'',num(s.horas),num(s.tarifa),num(s.total),s.pagamento,s.boleto||'',s.vencimento||'',s.dataPagamento||'',s.obs||'']}),totais:[5,7]};
+}
+function shProdutores(){
+  const st={};for(const s of db.servicos){const x=st[s.produtorId]||(st[s.produtorId]={n:0,h:0,f:0,r:0});x.n++;x.h+=num(s.horas);x.f+=num(s.total);if(s.pagamento!=='Pago')x.r+=num(s.total)}
+  return{nome:'Produtores',cols:[['Nome','t',32],['Apelido','t',20],['CPF','t',16],['Endereço / comunidade','t',30],['Telefone','t',16],['Serviços','int',10],['Horas','n1',10],['Valor faturado','$',15],['A receber','$',15],['Observações','t',34]],
+    linhas:db.produtores.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(p=>{const x=st[p.id]||{n:0,h:0,f:0,r:0};return[p.nome,p.apelido||'',fmtCPF(p.cpf),p.local,p.telefone||'',x.n,x.h,x.f,x.r,p.obs||'']}),totais:[5,6,7,8]};
+}
+function shDespesas(arr){
+  return{nome:'Despesas',cols:[['Data','data',12],['Categoria','t',14],['Descrição','t',44],['Valor','$',15],['Observações','t',36]],
+    linhas:arr.slice().sort((a,b)=>a.data.localeCompare(b.data)).map(d=>[d.data,d.categoria,d.descricao,num(d.valor),d.obs||'']),totais:[3]};
+}
+function shResumo(arr,grupo,desp){
+  const d=agrupar(arr,grupo,desp),cd=grupo==='mes'&&!!desp;
+  const cols=[[GRUPOS[grupo].nome,'t',30],['Produtores atendidos','int',20],['Serviços','int',12],['Horas','n1',12],['Valor faturado','$',16],['Valor pago','$',16],['A receber','$',16]];
+  if(cd)cols.push(['Despesas','$',16],['Saldo (pago − despesas)','$',22]);
+  return{nome:'Por '+GRUPOS[grupo].nome.toLowerCase(),cols,linhas:d.map(g=>[g.label,g.produtores,g.servicos,g.horas,g.faturado,g.pago,g.areceber,...(cd?[g.despesas,g.saldo]:[])]),totais:[2,3,4,5,6,...(cd?[7,8]:[])]};
+}
+function shGeral(sv,dp,texto){
+  const t=totais(sv),d=somaDesp(dp),M=v=>({v,fmt:'$'});
+  return{nome:'Resumo',filtro:false,cols:[['Indicador','t',38],['Valor','t',22]],linhas:[['Período',texto],['Serviços',{v:t.n,fmt:'int'}],['Horas trabalhadas',{v:t.horas,fmt:'n1'}],['Valor faturado',M(t.total)],['Pago',M(t.Pago)],['Feito (sem boleto)',M(t.Feito)],['Boleto gerado',M(t['Boleto gerado'])],['Boleto em aberto',M(t['Boleto em aberto'])],['A receber (total)',M(t.areceber)],['Despesas (operador e peças)',M(d)],['Saldo (pago − despesas)',M(t.Pago-d)]]};
+}
+function exportarServicosExcel(){
+  const arr=servicosFiltrados();if(!arr.length){alert('Não há serviços para exportar com os filtros atuais.');return}
+  baixarBlob('servicos_trator_guajeru_'+hoje()+'.xlsx',montarXlsx([shServicos(arr),shResumo(arr,'local'),shResumo(arr,'produtor'),shResumo(arr,'mes')]));
+}
+function exportarDespesasExcel(){
+  const arr=despesasLista();if(!arr.length){alert('Não há despesas para exportar com os filtros atuais.');return}
+  const ini=$('aInicio').value,fim=$('aFim').value;
+  baixarBlob('despesas_trator_guajeru_'+hoje()+'.xlsx',montarXlsx([shDespesas(arr),shGeral(periodo(db.servicos,ini,fim),periodo(db.despesas,ini,fim),`${ini?dataBR(ini):'início'} a ${fim?dataBR(fim):'hoje'}`)]));
+}
+function exportarRelatorioExcel(){
+  const ini=$('rInicio').value,fim=$('rFim').value,sv=periodo(db.servicos,ini,fim),dp=periodo(db.despesas,ini,fim);
+  baixarBlob('relatorio_trator_guajeru_'+hoje()+'.xlsx',montarXlsx([shGeral(sv,dp,`${ini?dataBR(ini):'início'} a ${fim?dataBR(fim):'hoje'}`),shServicos(sv),shDespesas(dp),shResumo(sv,'local'),shResumo(sv,'produtor'),shResumo(sv,'mes',dp),shProdutores()]));
+}
+function exportarGraficoExcel(){
+  if(!ultimoGrafico){alert('Monte um gráfico primeiro.');return}
+  const {grupo,mets,dados}=ultimoGrafico;
+  const cols=[[GRUPOS[grupo].nome,'t',30],...mets.map(k=>[METRICAS[k].nome,METRICAS[k].tipo==='moeda'?'$':METRICAS[k].tipo==='horas'?'n1':'int',24])];
+  baixarBlob('grafico_'+grupo+'_'+hoje()+'.xlsx',montarXlsx([{nome:'Dados do gráfico',cols,linhas:dados.map(d=>[d.label,...mets.map(k=>d[k])]),totais:mets.map((k,i)=>i+1).filter((_,i)=>mets[i]!=='produtores')}]));
+}
+
+/* ============ CONFIGURAÇÕES, BACKUP ============ */
+function renderConfig(){
+  $('cTrator').value=db.config.trator||'';$('cTarifa').value=db.config.tarifa??0;$('cTravar').checked=db.config.travarTarifa!==false;$('cMunicipio').value=db.config.municipio||'Guajeru - Bahia';
+  $('infoBackup').textContent=db.config.ultimoBackup?'Último backup baixado em '+dataBR(db.config.ultimoBackup)+'.':'Nenhum backup baixado ainda.';
+}
+$('formConfig').addEventListener('submit',e=>{e.preventDefault();db.config={...db.config,trator:$('cTrator').value.trim(),tarifa:num($('cTarifa').value),municipio:$('cMunicipio').value.trim(),travarTarifa:$('cTravar').checked};salvar();alert('Configurações salvas.');limparServico()});
+function baixarBackup(){
+  db.config.ultimoBackup=hoje();
+  baixarArquivo('backup_gestao_trator_guajeru_'+hoje()+'.json',JSON.stringify(db,null,2),'application/json');
+  salvar();
+}
+$('arquivoBackup').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const x=JSON.parse(await f.text());
+    if(!Array.isArray(x.produtores)||!Array.isArray(x.servicos)||!x.config)throw Error('Formato inválido');
+    if(!confirm('Os registros do backup serão mesclados com os deste computador. Cadastros, serviços e despesas com o mesmo identificador serão atualizados; os demais serão acrescentados. Deseja continuar?'))return;
+    const mapa={};
+    for(const p of x.produtores){
+      const atual=db.produtores.find(q=>q.id===p.id)||db.produtores.find(q=>q.cpf===p.cpf);
+      if(atual){mapa[p.id]=atual.id;db.produtores=db.produtores.map(q=>q.id===atual.id?{...q,...p,id:atual.id}:q)}
+      else{db.produtores.push(p);mapa[p.id]=p.id}
+    }
+    for(const s of x.servicos){const novo={...s,pagamento:migrarStatus(s.pagamento),produtorId:mapa[s.produtorId]||s.produtorId};const i=db.servicos.findIndex(q=>q.id===novo.id);if(i>=0)db.servicos[i]=novo;else db.servicos.push(novo)}
+    for(const d of (Array.isArray(x.despesas)?x.despesas:[])){const i=db.despesas.findIndex(q=>q.id===d.id);if(i>=0)db.despesas[i]=d;else db.despesas.push(d)}
+    const ub=db.config.ultimoBackup;db.config={...db.config,...x.config,ultimoBackup:ub};
+    salvar();alert('Backup mesclado com sucesso. Os registros dos dois computadores foram reunidos.');
+  }catch(err){alert('Não foi possível restaurar: arquivo inválido.')}
+  e.target.value='';
+});
+function apagarDados(){
+  if(!confirm('Tem certeza de que deseja apagar TODOS os dados deste sistema neste navegador?'))return;
+  if(!confirm('Confirmação final: esta ação não poderá ser desfeita. Já fez o backup?'))return;
+  localStorage.removeItem(KEY);
+  db={produtores:[],servicos:[],despesas:[],config:{trator:'Trator agrícola municipal',tarifa:0,municipio:'Guajeru - Bahia',ultimoBackup:''}};
+  renderTudo();limparProdutor();limparServico();limparDespesa();fecharFicha();alert('Dados apagados.');
+}
+
+/* ============ LANÇAMENTO RÁPIDO ============ */
+let props=[];
+const nb=v=>{v=String(v??'').trim();if(!v)return NaN;return Number(v.includes(',')?v.replace(/\./g,'').replace(',','.'):v)};
+const dia=(n,b)=>{const d=b?new Date(b+'T12:00:00'):new Date();d.setDate(d.getDate()+n);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const titulo=s=>s.trim().replace(/\S+/g,(w,i)=>i>0&&/^(de|da|do|das|dos|e)$/i.test(w)?w.toLowerCase():w[0].toUpperCase()+w.slice(1).toLowerCase());
+const RE_LOCAL=/^(fazenda|faz|s[ií]tio|comunidade|povoado|distrito|assentamento|localidade|local|rua|avenida|av|ch[aá]cara|riacho|lagoa|vila|bairro|zona rural|projeto)\b/i;
+function lista(r,rot){const m=r.match(new RegExp('\\b'+rot+'[:\\s]+((?:\\d+(?:[.,]\\d+)?\\s*(?:h|hs|horas?)?\\s*(?:,|;|\\be\\b)?\\s*)+)','i'));return m?{m:m[0],v:m[1].match(/\d+(?:[.,]\d+)?/g)}:null}
+function parseLinha(t,dp){
+  let r=' '+t+' ',data=dp||hoje(),st='Feito',m;
+  const RC=/cpfs?[:\s]*([\d.\-]+)|\b(\d{3}\.?\d{3}\.?\d{3}-?\d{2})(?!\d)/gi;
+  const cpfs=[...r.matchAll(RC)].map(x=>(x[1]||x[2]).replace(/\D/g,''));
+  r=r.replace(RC,' ').replace(/\bcpfs?\b/gi,' ');
+  if(m=r.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/)){const a=m[3]?(m[3].length===2?'20'+m[3]:m[3]):(dp||hoje()).slice(0,4);data=`${a}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;r=r.replace(m[0],' ')}
+  else if(m=r.match(/\bdia\s+(\d{1,2})\b/i)){data=(dp||hoje()).slice(0,8)+m[1].padStart(2,'0');r=r.replace(m[0],' ')}
+  else if(/\banteontem\b/i.test(r)){data=dia(-2,dp);r=r.replace(/anteontem/i,' ')}
+  else if(/\bontem\b/i.test(r)){data=dia(-1,dp);r=r.replace(/ontem/i,' ')}
+  r=r.replace(/\bhoje\b/gi,' ');
+  if(/boleto\s+em\s+aberto|em\s+aberto/i.test(r))st='Boleto em aberto';else if(/boleto/i.test(r))st='Boleto gerado';else if(/\bpag(?:o|a|os|as|ou)\b/i.test(r))st='Pago';
+  r=r.replace(/boleto\s+em\s+aberto|em\s+aberto|boleto(?:\s+gerado)?|\bgerado\b|\bfeitos?\b|\bpag(?:o|a|os|as|ou)\b/gi,' ');
+  const locs=[];
+  if(m=r.match(/\btod[oa]s?\s+(?:d[aeo]s?|n[aeo]s?)\s+([^,.;]+)/i)){locs.push(m[1]);r=r.replace(m[0],' ')}
+  let hs=[...r.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:h|hs|hr|hrs|horas?)\b/gi)].map(x=>x[1]);
+  if(hs.length)r=r.replace(/(\d+(?:[.,]\d+)?)\s*(?:h|hs|hr|hrs|horas?)\b/gi,' ');
+  else if(m=lista(r,'horas?')){hs=m.v;r=r.replace(m.m,' ')}
+  r=r.replace(/\bhoras?\b/gi,' ');
+  let vs=[...r.matchAll(/R\$\s*(\d[\d.]*(?:,\d+)?)/gi)].map(x=>x[1]);
+  if(vs.length)r=r.replace(/R\$\s*\d[\d.]*(?:,\d+)?/gi,' ');
+  else if(m=lista(r,'valor(?:es)?')){vs=m.v;r=r.replace(m.m,' ')}
+  r=r.replace(/\bvalor(?:es)?\b|\breais\b/gi,' ');
+  const nomes=[],conhecidas=localidades().map(x=>x[0]);
+  r.split(/[,;]|\s+e\s+/i).map(s=>s.replace(/[.\s]+$/g,'').trim()).filter(s=>/[\p{L}\d]/u.test(s)).forEach(s=>{
+    if(/^\d+(?:[.,]\d+)?$/.test(s))vs.push(s);
+    else if(RE_LOCAL.test(s)||conhecidas.includes(norm(s)))locs.push(s);
+    else nomes.push(s);
+  });
+  if(!locs.length&&nomes.length===2&&cpfs.length<2&&hs.length<2)locs.push(nomes.pop());
+  const n=Math.max(nomes.length,cpfs.length,1),info=[];
+  if(hs.length>1&&hs.length!==n)info.push(hs.length+' horas informadas para '+n+' produtores: confira.');
+  if(hs.length===1&&n>1)info.push('A mesma quantidade de horas foi aplicada a todos.');
+  if(vs.length>1&&vs.length!==n)info.push('Quantidade de valores diferente do número de produtores.');
+  return Array.from({length:n},(_,i)=>({on:true,nome:titulo(nomes[i]||''),cpf:cpfs[i]||'',local:titulo(locs.length===n&&n>1?locs[i]:(locs[0]||'')),horas:hs.length===n?hs[i]:(hs.length===1?hs[0]:''),valor:vs.length===n?vs[i]:(vs.length===1&&n===1?vs[0]:''),status:st,data,info}));
+}
+function achar(p){
+  const c=cpfLimpo(p.cpf);
+  if(c.length===11&&cpfValido(c))return db.produtores.find(q=>q.cpf===c)||null;
+  const n=norm(p.nome);if(!n)return null;
+  const ex=db.produtores.filter(q=>norm(q.nome)===n||(q.apelido||'').split(';').some(a=>norm(a)===n));
+  if(ex.length===1)return ex[0];
+  const par=db.produtores.filter(q=>n.split(' ').every(w=>norm(q.nome+' '+(q.apelido||'')).includes(w)));
+  return par.length===1?par[0]:null;
+}
+function avaliar(p){
+  const e=[],w=[...(p.info||[])],ex=achar(p),c=cpfLimpo(p.cpf),h=nb(p.horas);
+  p.ex=ex;
+  if(duplicado(p))w.push('Já existe um serviço deste produtor, com as mesmas horas, nesta data.');
+  if(!(h>0))e.push('Informe as horas.');
+  if(p.valor!==''&&!(nb(p.valor)>=0))e.push('Valor inválido.');
+  if(p.valor===''&&!num(db.config.tarifa))e.push('Defina o valor por hora em Configurações ou informe o valor.');
+  if(!ex){
+    if(!p.nome.trim())e.push('Informe o nome.');
+    if(!cpfValido(c))e.push(c?'CPF inválido: confira os números.':'Produtor novo: informe o CPF.');
+    if(!p.local.trim())e.push('Informe a localidade.');
+  }else if(c&&!cpfValido(c))w.push('O CPF digitado é inválido e foi ignorado.');
+  if(p.data>hoje())w.push('A data está no futuro.');
+  return{e,w};
+}
+function interpretar(){
+  props=[];const linhas=$('qText').value.split(/\n+/).map(l=>l.trim()).filter(Boolean);
+  if(!linhas.length)return;
+  linhas.forEach(l=>props.push(...parseLinha(l)));renderPrev();
+}
+function editarProp(i,k,v){props[i][k]=v;renderPrev()}
+function limparRapido(){props=[];$('qText').value='';$('qPrev').innerHTML=''}
+function renderPrev(){
+  const C=(i,k,r,x='')=>`<div class="field"><label>${r}</label><input ${x} value="${esc(props[i][k])}" onchange="editarProp(${i},'${k}',this.value)"></div>`;
+  $('qPrev').innerHTML=`<div class="card"><h2>Conferir antes de lançar</h2>${props.map((p,i)=>{
+    const a=avaliar(p),h=nb(p.horas),tot=p.valor!==''?nb(p.valor):h*num(db.config.tarifa);
+    return`<div class="chartbox" style="margin-bottom:10px${a.e.length?';border-color:#f3c4bf':''}"><div class="toolbar" style="margin-bottom:8px"><label class="chk"><input type="checkbox"${p.on?' checked':''} onchange="props[${i}].on=this.checked"> ${i+1}. ${p.ex?'✔ '+esc(p.ex.nome)+' (cadastrado)':'➕ Novo produtor'}</label><strong>${h>0?moeda(tot):'—'}</strong></div><div class="formgrid">${C(i,'nome','Nome ou apelido')}${C(i,'cpf','CPF')}${C(i,'local','Localidade','list="listaLocais"')}${C(i,'horas','Horas')}${C(i,'valor','Valor total R$ (vazio = automático)')}${C(i,'data','Data','type="date"')}<div class="field"><label>Situação</label><select onchange="editarProp(${i},'status',this.value)">${STATUS.map(x=>`<option${x===p.status?' selected':''}>${x}</option>`).join('')}</select></div></div>${a.e.map(x=>`<div class="notice danger" style="margin:8px 0 0">${esc(x)}</div>`).join('')}${a.w.map(x=>`<div class="notice" style="margin:8px 0 0">${esc(x)}</div>`).join('')}</div>`}).join('')}<div class="actions"><button class="btn" onclick="confirmarProps()">Lançar selecionados</button><button class="btn secondary" onclick="limparRapido()">Cancelar</button></div></div>`;
+}
+function confirmarProps(){
+  const sel=props.filter(p=>p.on);
+  if(!sel.length){alert('Nenhum item selecionado.');return}
+  if(sel.some(p=>avaliar(p).e.length)){alert('Há itens com erro (em vermelho). Corrija ou desmarque antes de lançar.');return}
+  let novos=0;
+  for(const p of sel){
+    let ex=achar(p);
+    if(!ex){ex={id:uid(),nome:p.nome.trim(),cpf:cpfLimpo(p.cpf),telefone:'',local:p.local.trim(),apelido:'',obs:''};db.produtores.push(ex);novos++}
+    const h=nb(p.horas),inf=p.valor!=='',tot=Math.round((inf?nb(p.valor):h*num(db.config.tarifa))*100)/100;
+    db.servicos.push({id:uid(),produtorId:ex.id,data:p.data,local:(p.local||'').trim()&&norm(p.local)!==norm(ex.local)?p.local.trim():'',horas:h,tarifa:inf?Math.round(tot/h*100)/100:num(db.config.tarifa),total:tot,pagamento:p.status,boleto:'',vencimento:'',dataPagamento:p.status==='Pago'?hoje():'',descricao:'',obs:p.origem||'Lançamento rápido'});
+  }
+  salvar();limparRapido();
+  alert(sel.length+' serviço(s) lançado(s)'+(novos?' e '+novos+' produtor(es) cadastrado(s)':'')+'.');showTab('historico');
+}
+
+function duplicado(p){const ex=achar(p),h=nb(p.horas);return !!ex&&db.servicos.some(s=>s.produtorId===ex.id&&s.data===p.data&&num(s.horas)===h)}
+async function importarWhats(inp){
+  const f=inp.files[0];if(!f)return;
+  const txt=await f.text();inp.value='';
+  const RM=/^\[?(\d{1,2})\/(\d{1,2})\/(\d{2,4}),?\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s*[APap]\.?[Mm]\.?)?\]?\s*-?\s*([^:\n]+?):\s(.*)$/;
+  const msgs=[];
+  for(const l of txt.replace(/[\u200e\u200f]/g,'').split(/\r?\n/)){
+    const m=l.match(RM);
+    if(m){const a=m[3].length===2?'20'+m[3]:m[3];msgs.push({data:`${a}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`,txt:m[5]||''})}
+    else if(msgs.length)msgs[msgs.length-1].txt+='\n'+l;
+  }
+  const gat=/\d+(?:[.,]\d+)?\s*(?:h|hs|horas?)\b|\bhoras?\b|\d{3}\.?\d{3}\.?\d{3}-?\d{2}/i;
+  props=[];
+  for(const g of msgs)for(const l of g.txt.split('\n').map(x=>x.trim()).filter(x=>gat.test(x)))for(const p of parseLinha(l,g.data)){p.origem='Importado do WhatsApp';if(duplicado(p))p.on=false;props.push(p)}
+  if(!props.length){alert('Não encontrei lançamentos nessa conversa. Exporte sem mídia e confira se as mensagens trazem horas ou CPF.');return}
+  renderPrev();
+}
+
+/* ============ INICIALIZAÇÃO ============ */
+function renderTudo(){popularListas();renderProdutores();renderHistorico();renderInicio();renderAdmin();renderRelatorio();renderGraficos();renderConfig()}
+$('sPagamento').innerHTML=STATUS.map(x=>`<option>${x}</option>`).join('');
+$('hSituacao').innerHTML='<option value="">Todas as situações</option>'+STATUS.map(x=>`<option>${x}</option>`).join('')+'<option value="__vencido">Boletos vencidos</option>';
+$('eCategoria').innerHTML=CATEGORIAS.map(x=>`<option>${x}</option>`).join('');
+$('aCategoria').innerHTML='<option value="">Todas as categorias</option>'+CATEGORIAS.map(x=>`<option>${x}</option>`).join('');
+montarControlesGraficos();
+carregar();$('printData').textContent='Emitido em '+dataBR(hoje());
+renderTudo();limparServico();limparDespesa();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
