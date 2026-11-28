@@ -144,7 +144,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
  </div>
  <div class="card" id="fichaCard" hidden></div>
  <div class="card">
-  <div class="toolbar"><h2>Produtores cadastrados</h2><div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap"><input id="buscaProdutor" placeholder="Buscar por nome, CPF ou comunidade" style="max-width:300px"><button class="btn" onclick="addSelecionadosFila()">Adicionar selecionados à fila</button></div></div>
+  <div class="toolbar"><h2>Produtores cadastrados</h2><div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap"><input id="buscaProdutor" placeholder="Buscar por nome, CPF ou comunidade" style="max-width:300px"><button class="btn" onclick="addSelecionadosFila()">Adicionar selecionados à fila</button><button class="btn secondary" onclick="exportarProdutoresExcel()">Exportar para Excel</button></div></div>
   <div id="listaProdutores"></div>
  </div>
 </section>
@@ -815,10 +815,10 @@ function shServicos(arr){
   return{nome:'Serviços',cols:[['Data','data',12],['Produtor','t',32],['CPF','t',16],['Localidade','t',28],['Tipo de serviço','t',22],['Horas','n1',10],['Valor por hora','$',14],['Valor total','$',15],['Situação','t',18],['Nº do boleto','t',16],['Vencimento','data',13],['Data do pagamento','data',16],['Observações','t',36]],
     linhas:o.map(s=>{const p=produtor(s.produtorId)||{};return[s.data,p.nome||'',p.cpf?fmtCPF(p.cpf):'',localDe(s),s.descricao||'',num(s.horas),num(s.tarifa),num(s.total),s.pagamento,s.boleto||'',s.vencimento||'',s.dataPagamento||'',s.obs||'']}),totais:[5,7]};
 }
-function shProdutores(){
+function shProdutores(lista){lista=lista||db.produtores;
   const st={};for(const s of db.servicos){const x=st[s.produtorId]||(st[s.produtorId]={n:0,h:0,f:0,r:0});x.n++;x.h+=num(s.horas);x.f+=num(s.total);if(s.pagamento!=='Pago')x.r+=num(s.total)}
   return{nome:'Produtores',cols:[['Nome','t',32],['Apelido','t',20],['CPF','t',16],['Endereço / comunidade','t',30],['Telefone','t',16],['Serviços','int',10],['Horas','n1',10],['Valor faturado','$',15],['A receber','$',15],['Observações','t',34]],
-    linhas:db.produtores.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(p=>{const x=st[p.id]||{n:0,h:0,f:0,r:0};return[p.nome,p.apelido||'',fmtCPF(p.cpf),p.local,p.telefone||'',x.n,x.h,x.f,x.r,p.obs||'']}),totais:[5,6,7,8]};
+    linhas:lista.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(p=>{const x=st[p.id]||{n:0,h:0,f:0,r:0};return[p.nome,p.apelido||'',fmtCPF(p.cpf),p.local,p.telefone||'',x.n,x.h,x.f,x.r,p.obs||'']}),totais:[5,6,7,8]};
 }
 function shDespesas(arr){
   return{nome:'Despesas',cols:[['Data','data',12],['Categoria','t',14],['Descrição','t',44],['Nº da nota','t',16],['Valor','$',15],['Observações','t',36]],
@@ -1087,6 +1087,14 @@ function addSelecionadosFila(){
   const novos=ids.filter(id=>!db.fila.some(f=>f.produtorId===id));
   novos.forEach(id=>db.fila.push({id:uid(),produtorId:id,data:hoje(),horas:nb(r)||0,tipo:''}));
   salvar();alert(novos.length+' pessoa(s) adicionada(s) à fila'+(ids.length>novos.length?' ('+(ids.length-novos.length)+' já estavam na fila)':'')+'.');
+}
+
+function exportarProdutoresExcel(){
+  const sel=[...document.querySelectorAll('.selProd:checked')].map(c=>c.value);
+  const raw=$('buscaProdutor').value||'',q=norm(raw),qd=cpfLimpo(raw),soNum=qd&&/^[\d.\-\s]+$/.test(raw);
+  const arr=sel.length?db.produtores.filter(p=>sel.includes(p.id)):db.produtores.filter(p=>!q||(soNum?p.cpf.includes(qd):norm(p.nome+' '+(p.apelido||'')+' '+p.local).includes(q)));
+  if(!arr.length){alert('Não há produtores para exportar.');return}
+  baixarBlob('produtores_trator_guajeru_'+hoje()+'.xlsx',montarXlsx([shProdutores(arr)]));
 }
 
 /* ============ INICIALIZAÇÃO ============ */
