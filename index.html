@@ -122,7 +122,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
   <textarea id="qText" style="min-height:110px" placeholder="Antônio Soares, Fazenda Caminhão, 12345678910, 2 horas, feito hoje"></textarea>
   <div class="actions"><button class="btn" onclick="interpretar()">Interpretar</button><button class="btn secondary" onclick="limparRapido()">Limpar</button><label class="btn secondary" for="qZap" style="cursor:pointer">Importar conversa do WhatsApp (.txt)</label><input id="qZap" type="file" accept=".txt,text/plain" hidden onchange="importarWhats(this)"></div>
   <p class="muted" style="font-size:12px">Para importar: no WhatsApp, abra a conversa, toque em Exportar conversa, escolha “Sem mídia”, salve o arquivo e selecione-o aqui. Só entram mensagens com horas ou CPF, e você confere tudo antes de lançar.</p>
-  <p class="muted" style="font-size:12px;margin-bottom:0">Exemplos:<br>• <em>Nome completo, localidade, CPF, 3 horas, R$ 300</em> (valor informado = valor total do serviço)<br>• <em>dodô do mel, 2h</em> (produtor já cadastrado, por nome ou apelido)<br>• <em>Manoel Dias, Armando Ribeiro e Juarez, CPF1, CPF2 e CPF3, horas 2h, 5h e 1h, todos da fazenda Capim Pubo</em><br>Também entendem-se: ontem, 12/11, dia 12, pago, boleto gerado, boleto em aberto.</p>
+  <p class="muted" style="font-size:12px;margin-bottom:0">Exemplos:<br>• <em>Nome completo, localidade, CPF, 3 horas, R$ 300</em> (valor informado = valor total do serviço)<br>• <em>dodô do mel, 2h</em> (produtor já cadastrado, por nome ou apelido)<br>• <em>dodô do mel, roçadeira, 3h</em> ou <em>dodô do mel, transporte, 25 km</em> (o valor vem do tipo de serviço)<br>• <em>Manoel Dias, Armando Ribeiro e Juarez, CPF1, CPF2 e CPF3, horas 2h, 5h e 1h, todos da fazenda Capim Pubo</em><br>Também entendem-se: ontem, 12/11, dia 12, pago, boleto gerado, boleto em aberto.</p>
  </div>
  <div id="qPrev"></div>
 </section>
@@ -163,8 +163,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
     <div class="field"><label for="sData">Data do serviço *</label><input type="date" id="sData" required></div>
     <div class="field"><label for="sLocal">Comunidade / local do serviço</label><input id="sLocal" list="listaLocais" maxlength="140" placeholder="Preenche sozinho com a localidade do produtor"></div>
     <div class="field"><label for="sDescricao">Tipo de serviço</label><input id="sDescricao" list="listaTipos" placeholder="Ex.: aração, gradagem, preparo do solo"></div>
-    <div class="field"><label for="sTarifa">Valor por hora (R$) *</label><input type="number" id="sTarifa" min="0" step="0.01" required></div>
-    <div class="field"><label for="sHoras">Horas trabalhadas *</label><input type="number" id="sHoras" min="0.1" step="0.1" required placeholder="Ex.: 3"></div>
+    <div class="field"><label for="sTarifa" id="lTarifa">Valor por hora (R$) *</label><input type="number" id="sTarifa" min="0" step="0.01" required></div>
+    <div class="field"><label for="sHoras" id="lHoras">Horas trabalhadas *</label><input type="number" id="sHoras" min="0.1" step="0.1" required placeholder="Ex.: 3"></div>
     <div class="field"><label for="sTotal">Valor total (R$)</label><input id="sTotal" readonly></div>
     <div class="field"><label for="sPagamento">Situação *</label><select id="sPagamento"></select></div>
     <div class="field" id="grpBoleto" hidden><label for="sBoleto">Nº do boleto (opcional)</label><input id="sBoleto" maxlength="60"></div>
@@ -318,11 +318,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
   <form id="formConfig">
    <div class="formgrid">
     <div class="field"><label for="cTrator">Identificação do trator</label><input id="cTrator" placeholder="Ex.: Trator agrícola municipal"></div>
-    <div class="field"><label for="cTarifa">Valor por hora – não sócio (R$) *</label><input id="cTarifa" type="number" min="0" step="0.01" required></div>
-    <div class="field"><label for="cTarifaSocio">Valor por hora – sócio da associação (R$)</label><input id="cTarifaSocio" type="number" min="0" step="0.01"></div>
+    <div class="field"><label for="cTarifa">Valor padrão por hora – não sócio (R$) *</label><input id="cTarifa" type="number" min="0" step="0.01" required></div>
+    <div class="field"><label for="cTarifaSocio">Valor padrão por hora – sócio (R$)</label><input id="cTarifaSocio" type="number" min="0" step="0.01"></div>
     <div class="field"><label class="chk" style="margin-top:26px"><input type="checkbox" id="cTravar"> Travar o valor por hora ao lançar serviços</label></div>
     <div class="field"><label for="cMunicipio">Município</label><input id="cMunicipio" value="Guajeru - Bahia"></div>
    </div>
+   <h3 style="margin-top:16px">Valor por tipo de serviço</h3>
+   <p class="muted" style="font-size:12px;margin-top:-6px">Cada tipo tem valor para não sócio e para sócio. O transporte é cobrado por km rodado. Tipo sem valor usa o valor padrão acima. Os tipos podem ser renomeados, removidos ou acrescentados.</p>
+   <div id="cTipos"></div>
+   <div class="actions" style="margin-top:8px"><button type="button" class="btn secondary" onclick="addTipoCfg()">Adicionar tipo de serviço</button></div>
    <p class="muted" style="font-size:12px">Alterar o valor padrão não muda serviços já registrados: cada serviço guarda o valor por hora da data em que foi lançado.</p>
    <div class="actions"><button class="btn">Salvar configurações</button></div>
   </form>
@@ -399,8 +403,8 @@ const produtorNome=id=>produtor(id)?.nome||'Produtor não encontrado';
 const localDe=s=>(s.local||'').trim()||(produtor(s.produtorId)?.local||'').trim();
 const vencido=s=>(s.pagamento==='Boleto gerado'||s.pagamento==='Boleto em aberto')&&s.vencimento&&s.vencimento<hoje();
 function totais(arr){
-  const t={n:arr.length,horas:0,total:0,'Feito':0,'Boleto gerado':0,'Boleto em aberto':0,'Pagamento pendente':0,'Pago':0};
-  for(const s of arr){t.horas+=num(s.horas);t.total+=num(s.total);t[s.pagamento]=(t[s.pagamento]||0)+num(s.total)}
+  const t={n:arr.length,horas:0,km:0,total:0,'Feito':0,'Boleto gerado':0,'Boleto em aberto':0,'Pagamento pendente':0,'Pago':0};
+  for(const s of arr){if(s.un==='km')t.km+=num(s.horas);else t.horas+=num(s.horas);t.total+=num(s.total);t[s.pagamento]=(t[s.pagamento]||0)+num(s.total)}
   t.areceber=t.total-t.Pago;return t;
 }
 const somaDesp=arr=>arr.reduce((a,d)=>a+num(d.valor),0);
@@ -422,8 +426,8 @@ const GRUPOS={
 };
 function agrupar(arr,grupo,desp,fila){
   const map=new Map();
-  const get=(k,l)=>{if(!map.has(k))map.set(k,{k,label:l,horas:0,servicos:0,faturado:0,pago:0,despesas:0,fila:0,horasfila:0,_p:new Set()});return map.get(k)};
-  for(const s of arr){const {k,l}=GRUPOS[grupo].chave(s);const g=get(k,l);g.horas+=num(s.horas);g.servicos++;g.faturado+=num(s.total);g._p.add(s.produtorId);if(s.pagamento==='Pago')g.pago+=num(s.total)}
+  const get=(k,l)=>{if(!map.has(k))map.set(k,{k,label:l,horas:0,km:0,servicos:0,faturado:0,pago:0,despesas:0,fila:0,horasfila:0,_p:new Set()});return map.get(k)};
+  for(const s of arr){const {k,l}=GRUPOS[grupo].chave(s);const g=get(k,l);if(s.un==='km')g.km+=num(s.horas);else g.horas+=num(s.horas);g.servicos++;g.faturado+=num(s.total);g._p.add(s.produtorId);if(s.pagamento==='Pago')g.pago+=num(s.total)}
   if(grupo==='mes'&&desp)for(const d of desp){const k=(d.data||'').slice(0,7)||'0000-00';get(k,mesBR(k)).despesas+=num(d.valor)}
   if(fila&&grupo!=='status')for(const {f,p} of fila){
     const c=grupo==='local'?{k:norm(p.local||'Não informado'),l:p.local||'Não informado'}:grupo==='produtor'?{k:p.id,l:p.nome}:grupo==='mes'?(()=>{const k=(f.data||'').slice(0,7)||'0000-00';return{k,l:mesBR(k)}})():{k:norm((f.tipo||'').trim()||'Não informado'),l:(f.tipo||'').trim()||'Não informado'};
@@ -462,7 +466,7 @@ function excluirProdutor(id){
 function renderProdutores(){
   const raw=$('buscaProdutor').value||'',q=norm(raw),qd=cpfLimpo(raw),soNum=qd&&/^[\d.\-\s]+$/.test(raw);
   const arr=db.produtores.filter(p=>!q||(soNum?p.cpf.includes(qd):norm(p.nome+' '+(p.apelido||'')+' '+p.local).includes(q))).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
-  const st={};for(const s of db.servicos){const x=st[s.produtorId]||(st[s.produtorId]={n:0,h:0,r:0});x.n++;x.h+=num(s.horas);if(s.pagamento!=='Pago')x.r+=num(s.total)}
+  const st={};for(const s of db.servicos){const x=st[s.produtorId]||(st[s.produtorId]={n:0,h:0,r:0});x.n++;x.h+=s.un==='km'?0:num(s.horas);if(s.pagamento!=='Pago')x.r+=num(s.total)}
   $('listaProdutores').innerHTML=arr.length?`<div class="tablewrap"><table><thead><tr><th class="no-print"><input type="checkbox" onchange="marcarTodos(this.checked)" title="Selecionar todos os exibidos"></th><th>Produtor</th><th>CPF</th><th>Comunidade / endereço</th><th>Telefone</th><th>Serviços</th><th>Horas</th><th>A receber</th><th class="no-print">Ações</th></tr></thead><tbody>${arr.map(p=>{const x=st[p.id]||{n:0,h:0,r:0};return`<tr><td class="no-print"><input type="checkbox" class="selProd" value="${p.id}"></td><td>${esc(p.nome)}${p.socio?' <span class="pill paid">Sócio</span>':''}${p.apelido?`<div class="muted" style="font-size:12px">“${esc(p.apelido)}”</div>`:''}</td><td>${esc(fmtCPF(p.cpf))}</td><td>${esc(p.local)}</td><td>${esc(p.telefone||'—')}</td><td>${x.n}</td><td>${horasBR(x.h)}</td><td>${moeda(x.r)}</td><td class="no-print"><button class="btn secondary" onclick="verFicha('${p.id}')">Ficha</button> <button class="btn secondary" onclick="editarProdutor('${p.id}')">Editar</button> <button class="btn danger" onclick="excluirProdutor('${p.id}')">Excluir</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nenhum produtor encontrado.</div>';
   const cur=$('sProdutor').value;
   $('sProdutor').innerHTML='<option value="">Selecione um produtor</option>'+db.produtores.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(p=>`<option value="${p.id}">${esc(p.nome)}${p.apelido?' ('+esc(p.apelido)+')':''} — ${esc(p.local)}</option>`).join('');
@@ -494,12 +498,12 @@ $('sPagamento').addEventListener('change',atualizarCamposPagamento);
 $('sLocal').addEventListener('input',()=>{$('sLocal').dataset.auto=''});
 $('sProdutor').addEventListener('change',()=>{
   const p=produtor($('sProdutor').value);
-  if(p&&!$('servicoId').value){$('sTarifa').value=tarifaDe(p);atualizarTotal()}
+  ajustarServico();
   if(p&&(!$('sLocal').value.trim()||$('sLocal').dataset.auto==='1')){$('sLocal').value=p.local;$('sLocal').dataset.auto='1'}
 });
 function limparServico(){
   $('formServico').reset();$('servicoId').value='';$('sData').value=hoje();$('sTarifa').value=db.config.tarifa||0;$('sTarifa').readOnly=db.config.travarTarifa!==false;
-  $('sPagamento').value='Feito';$('sLocal').dataset.auto='';$('servicoTitulo').textContent='Registrar serviço';
+  $('sPagamento').value='Feito';$('sLocal').dataset.auto='';$('servicoTitulo').textContent='Registrar serviço';ajustarServico();
   atualizarTotal();atualizarCamposPagamento();
 }
 $('formServico').addEventListener('submit',e=>{
@@ -510,7 +514,7 @@ $('formServico').addEventListener('submit',e=>{
   const st=$('sPagamento').value,id=$('servicoId').value;
   const s={id:id||uid(),produtorId:$('sProdutor').value,data:$('sData').value,local:$('sLocal').value.trim(),horas,tarifa,total:Math.round(horas*tarifa*100)/100,pagamento:st,
     boleto:st==='Feito'?'':$('sBoleto').value.trim(),vencimento:st==='Feito'?'':$('sVenc').value,dataPagamento:st==='Pago'?$('sDataPag').value:'',
-    descricao:$('sDescricao').value.trim(),obs:$('sObs').value.trim()};
+    descricao:$('sDescricao').value.trim(),un:(tipoCfg($('sDescricao').value)||{}).un==='km'?'km':'h',obs:$('sObs').value.trim()};
   if(id)db.servicos=db.servicos.map(x=>x.id===id?s:x);else db.servicos.push(s);
   salvar();limparServico();$('hAno').value=(s.data||'').slice(0,4)||'sd';renderHistorico();showTab('historico');
 });
@@ -518,7 +522,7 @@ function editarServico(id){
   const s=db.servicos.find(x=>x.id===id);if(!s)return;showTab('servico');
   $('servicoId').value=s.id;$('sProdutor').value=s.produtorId;$('sData').value=s.data;$('sLocal').value=s.local||'';$('sLocal').dataset.auto='';
   $('sHoras').value=s.horas;$('sTarifa').value=s.tarifa;$('sTarifa').readOnly=false;$('sPagamento').value=s.pagamento;$('sBoleto').value=s.boleto||'';$('sVenc').value=s.vencimento||'';$('sDataPag').value=s.dataPagamento||'';
-  $('sDescricao').value=s.descricao||'';$('sObs').value=s.obs||'';$('servicoTitulo').textContent='Editar serviço';
+  $('sDescricao').value=s.descricao||'';$('sObs').value=s.obs||'';$('servicoTitulo').textContent='Editar serviço';ajustarServico();
   atualizarTotal();atualizarCamposPagamento();
 }
 function excluirServico(id){if(confirm('Excluir este registro de serviço?')){db.servicos=db.servicos.filter(s=>s.id!==id);salvar()}}
@@ -537,7 +541,7 @@ function tabelaServicos(arr,o={}){
   return`<div class="tablewrap"><table><thead><tr><th>Data</th><th>Produtor</th><th>Local</th><th>Tipo</th><th>Horas</th><th>Valor</th><th>Situação</th>${edit?'<th class="no-print">Ações</th>':''}</tr></thead><tbody>${arr.map(s=>{
     const sit=edit?`<span class="print-only">${esc(s.pagamento)}</span><select class="status no-print ${PILL[s.pagamento]}" onchange="mudarStatus('${s.id}',this.value)">${STATUS.map(x=>`<option${x===s.pagamento?' selected':''}>${x}</option>`).join('')}</select>`:`<span class="pill ${PILL[s.pagamento]}">${esc(s.pagamento)}</span>`;
     const extra=(vencido(s)?'<div><span class="pill venc">vencido</span></div>':'')+((s.vencimento&&s.pagamento!=='Pago'&&s.pagamento!=='Feito')?`<div class="muted" style="font-size:12px">venc. ${dataBR(s.vencimento)}</div>`:'');
-    return`<tr><td>${dataBR(s.data)}</td><td>${esc(produtorNome(s.produtorId))}</td><td>${esc(localDe(s)||'—')}</td><td>${esc(s.descricao||'—')}</td><td>${horasBR(s.horas)}</td><td>${moeda(s.total)}</td><td>${sit}${extra}</td>${edit?`<td class="no-print"><button class="btn secondary" onclick="editarServico('${s.id}')">Editar</button> <button class="btn danger" onclick="excluirServico('${s.id}')">Excluir</button></td>`:''}</tr>`}).join('')}</tbody><tfoot><tr><td colspan="4"><strong>Total (${arr.length} serviço${arr.length>1?'s':''})</strong></td><td><strong>${horasBR(t.horas)}</strong></td><td><strong>${moeda(t.total)}</strong></td><td${edit?' colspan="2"':''}></td></tr></tfoot></table></div>`;
+    return`<tr><td>${dataBR(s.data)}</td><td>${esc(produtorNome(s.produtorId))}</td><td>${esc(localDe(s)||'—')}</td><td>${esc(s.descricao||'—')}</td><td>${qtdBR(s)}</td><td>${moeda(s.total)}</td><td>${sit}${extra}</td>${edit?`<td class="no-print"><button class="btn secondary" onclick="editarServico('${s.id}')">Editar</button> <button class="btn danger" onclick="excluirServico('${s.id}')">Excluir</button></td>`:''}</tr>`}).join('')}</tbody><tfoot><tr><td colspan="4"><strong>Total (${arr.length} serviço${arr.length>1?'s':''})</strong></td><td><strong>${horasBR(t.horas)}${t.km?' + '+t.km.toLocaleString('pt-BR')+' km':''}</strong></td><td><strong>${moeda(t.total)}</strong></td><td${edit?' colspan="2"':''}></td></tr></tfoot></table></div>`;
 }
 
 /* ============ HISTÓRICO / BUSCA ============ */
@@ -573,7 +577,7 @@ function popularListas(){
   selectOpcoes('hLocal','Todas as localidades',locs);
   selectOpcoes('hAno','Escolha o ano…',anosOpc(db.servicos.map(s=>s.data)),'<option value="*">Todos os anos</option>');
   $('listaLocais').innerHTML=locs.map(([,l])=>`<option value="${esc(l)}">`).join('');
-  const tipos=new Map();['Aração','Gradagem','Preparo do solo'].forEach(t=>tipos.set(norm(t),t));
+  const tipos=new Map();tiposCfg().forEach(t=>tipos.set(norm(t.nome),t.nome));
   db.servicos.forEach(s=>{const t=(s.descricao||'').trim();if(t&&!tipos.has(norm(t)))tipos.set(norm(t),t)});
   $('listaTipos').innerHTML=[...tipos.values()].map(t=>`<option value="${esc(t)}">`).join('');
 }
@@ -647,7 +651,7 @@ function renderRelatorio(){
   if($('relatorios').classList.contains('active'))$('printTitulo').textContent=$('rTitulo').value.trim()||TITULOS.relatorios;
   const G=(l,v)=>`<div><small class="muted">${l}</small><h3>${v}</h3></div>`,ta=!!db.config.taxaAtiva;
   let o=`<p class="muted">Período: ${ini?dataBR(ini):'início'} até ${fim?dataBR(fim):'hoje'}</p>`;
-  if(secOn('resumo'))o+=`<div class="grid">${G('Serviços',t.n)}${G('Horas',horasBR(t.horas))}${G('Valor faturado (lucro bruto)',moeda(t.total))}${G('Pago',moeda(t.Pago))}${G('Feito (sem boleto)',moeda(t.Feito))}${G('Pagamento pendente',moeda(t['Pagamento pendente']))}${G('Boleto gerado',moeda(t['Boleto gerado']))}${G('Boleto em aberto',moeda(t['Boleto em aberto']))}${G('Despesas',moeda(d))}${ta?G('Taxa administrativa ('+num(db.config.taxaPct)+'%)',moeda(tx)):''}${G('Saldo líquido (pago − despesas'+(ta?' − taxa':'')+')',moeda(t.Pago-d-tx))}</div>`;
+  if(secOn('resumo'))o+=`<div class="grid">${G('Serviços',t.n)}${G('Horas',horasBR(t.horas))}${t.km?G('Km rodados (transporte)',t.km.toLocaleString('pt-BR')+' km'):''}${G('Valor faturado (lucro bruto)',moeda(t.total))}${G('Pago',moeda(t.Pago))}${G('Feito (sem boleto)',moeda(t.Feito))}${G('Pagamento pendente',moeda(t['Pagamento pendente']))}${G('Boleto gerado',moeda(t['Boleto gerado']))}${G('Boleto em aberto',moeda(t['Boleto em aberto']))}${G('Despesas',moeda(d))}${ta?G('Taxa administrativa ('+num(db.config.taxaPct)+'%)',moeda(tx)):''}${G('Saldo líquido (pago − despesas'+(ta?' − taxa':'')+')',moeda(t.Pago-d-tx))}</div>`;
   if(secOn('local'))o+=`<hr><h3>Por comunidade / localidade</h3>${tabelaResumo(agrupar(arr,'local'),'Localidade',true)}`;
   if(secOn('produtor'))o+=`<hr><h3>Por produtor</h3>${tabelaResumo(agrupar(arr,'produtor'),'Produtor',false)}`;
   if(secOn('fila'))o+=`<hr><h3>Serviços feitos × fila de espera, por localidade</h3>${tabelaFilaComp(agrupar(arr,'local',null,filaCtx()))}<p class="muted" style="font-size:12px">A fila mostra a situação atual e não depende do período. % atendido = serviços feitos ÷ (serviços feitos + pessoas na fila).</p>`;
@@ -668,6 +672,7 @@ const METRICAS={
   servicos:{nome:'Serviços feitos (nº)',tipo:'int',cor:'#2f80c9'},
   fila:{nome:'Pessoas na fila de espera',tipo:'int',cor:'#c2410c',semStatus:true},
   horasfila:{nome:'Horas solicitadas na fila',tipo:'horas',cor:'#9a6700',semStatus:true},
+  km:{nome:'Km rodados (transporte)',tipo:'int',cor:'#64748b'},
   produtores:{nome:'Produtores atendidos',tipo:'int',cor:'#0f766e'},
   faturado:{nome:'Valor faturado (R$)',tipo:'moeda',cor:'#d98a00'},
   pago:{nome:'Valor pago (R$)',tipo:'moeda',cor:'#218653'},
@@ -848,11 +853,11 @@ function baixarArquivo(nome,conteudo,tipo){baixarBlob(nome,new Blob([conteudo],{
 /* planilhas (abas) */
 function shServicos(arr){
   const o=arr.slice().sort((a,b)=>a.data.localeCompare(b.data));
-  return{nome:'Serviços',cols:[['Data','data',12],['Produtor','t',32],['CPF','t',16],['Localidade','t',28],['Tipo de serviço','t',22],['Horas','n1',10],['Valor por hora','$',14],['Valor total','$',15],['Situação','t',18],['Nº do boleto','t',16],['Vencimento','data',13],['Data do pagamento','data',16],['Observações','t',36]],
-    linhas:o.map(s=>{const p=produtor(s.produtorId)||{};return[s.data,p.nome||'',p.cpf?fmtCPF(p.cpf):'',localDe(s),s.descricao||'',num(s.horas),num(s.tarifa),num(s.total),s.pagamento,s.boleto||'',s.vencimento||'',s.dataPagamento||'',s.obs||'']}),totais:[5,7]};
+  return{nome:'Serviços',cols:[['Data','data',12],['Produtor','t',32],['CPF','t',16],['Localidade','t',28],['Tipo de serviço','t',22],['Horas','n1',10],['Km rodados','n1',11],['Valor unitário (hora ou km)','$',16],['Valor total','$',15],['Situação','t',18],['Nº do boleto','t',16],['Vencimento','data',13],['Data do pagamento','data',16],['Observações','t',36]],
+    linhas:o.map(s=>{const p=produtor(s.produtorId)||{};return[s.data,p.nome||'',p.cpf?fmtCPF(p.cpf):'',localDe(s),s.descricao||'',s.un==='km'?0:num(s.horas),s.un==='km'?num(s.horas):0,num(s.tarifa),num(s.total),s.pagamento,s.boleto||'',s.vencimento||'',s.dataPagamento||'',s.obs||'']}),totais:[5,6,8]};
 }
 function shProdutores(lista){lista=lista||db.produtores;
-  const st={};for(const s of db.servicos){const x=st[s.produtorId]||(st[s.produtorId]={n:0,h:0,f:0,r:0});x.n++;x.h+=num(s.horas);x.f+=num(s.total);if(s.pagamento!=='Pago')x.r+=num(s.total)}
+  const st={};for(const s of db.servicos){const x=st[s.produtorId]||(st[s.produtorId]={n:0,h:0,f:0,r:0});x.n++;x.h+=s.un==='km'?0:num(s.horas);x.f+=num(s.total);if(s.pagamento!=='Pago')x.r+=num(s.total)}
   return{nome:'Produtores',cols:[['Nome','t',32],['Apelido','t',20],['Sócio','t',9],['CPF','t',16],['Endereço / comunidade','t',30],['Telefone','t',16],['Serviços','int',10],['Horas','n1',10],['Valor faturado','$',15],['A receber','$',15],['Observações','t',34]],
     linhas:lista.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(p=>{const x=st[p.id]||{n:0,h:0,f:0,r:0};return[p.nome,p.apelido||'',p.socio?'Sim':'Não',fmtCPF(p.cpf),p.local,p.telefone||'',x.n,x.h,x.f,x.r,p.obs||'']}),totais:[6,7,8,9]};
 }
@@ -868,7 +873,7 @@ function shResumo(arr,grupo,desp){
 }
 function shGeral(sv,dp,texto){
   const t=totais(sv),d=somaDesp(dp),tx=taxaDe(t),M=v=>({v,fmt:'$'});
-  return{nome:'Resumo',filtro:false,cols:[['Indicador','t',38],['Valor','t',22]],linhas:[['Período',texto],['Serviços',{v:t.n,fmt:'int'}],['Horas trabalhadas',{v:t.horas,fmt:'n1'}],['Valor faturado',M(t.total)],['Pago',M(t.Pago)],['Feito (sem boleto)',M(t.Feito)],['Pagamento pendente',M(t['Pagamento pendente'])],['Boleto gerado',M(t['Boleto gerado'])],['Boleto em aberto',M(t['Boleto em aberto'])],['A receber (total)',M(t.areceber)],['Despesas',M(d)],['Taxa administrativa'+(db.config.taxaAtiva?' ('+num(db.config.taxaPct)+'%)':' (desativada)'),M(tx)],['Saldo líquido (pago − despesas − taxa)',M(t.Pago-d-tx)]]};
+  return{nome:'Resumo',filtro:false,cols:[['Indicador','t',38],['Valor','t',22]],linhas:[['Período',texto],['Serviços',{v:t.n,fmt:'int'}],['Horas trabalhadas',{v:t.horas,fmt:'n1'}],['Km rodados (transporte)',{v:t.km||0,fmt:'n1'}],['Valor faturado',M(t.total)],['Pago',M(t.Pago)],['Feito (sem boleto)',M(t.Feito)],['Pagamento pendente',M(t['Pagamento pendente'])],['Boleto gerado',M(t['Boleto gerado'])],['Boleto em aberto',M(t['Boleto em aberto'])],['A receber (total)',M(t.areceber)],['Despesas',M(d)],['Taxa administrativa'+(db.config.taxaAtiva?' ('+num(db.config.taxaPct)+'%)':' (desativada)'),M(tx)],['Saldo líquido (pago − despesas − taxa)',M(t.Pago-d-tx)]]};
 }
 function exportarServicosExcel(){
   const arr=servicosFiltrados();if(!arr.length){alert('Não há serviços para exportar. Escolha o ano e confira os filtros.');return}
@@ -899,10 +904,10 @@ function exportarGraficoExcel(){
 
 /* ============ CONFIGURAÇÕES, BACKUP ============ */
 function renderConfig(){
-  $('cTrator').value=db.config.trator||'';$('cTarifa').value=db.config.tarifa??0;$('cTravar').checked=db.config.travarTarifa!==false;$('cTarifaSocio').value=db.config.tarifaSocio??db.config.tarifa??0;$('cMunicipio').value=db.config.municipio||'Guajeru - Bahia';
+  $('cTrator').value=db.config.trator||'';$('cTarifa').value=db.config.tarifa??0;$('cTravar').checked=db.config.travarTarifa!==false;$('cTarifaSocio').value=db.config.tarifaSocio??db.config.tarifa??0;renderTiposCfg();$('cMunicipio').value=db.config.municipio||'Guajeru - Bahia';
   $('infoBackup').textContent=db.config.ultimoBackup?'Último backup baixado em '+dataBR(db.config.ultimoBackup)+'.':'Nenhum backup baixado ainda.';
 }
-$('formConfig').addEventListener('submit',e=>{e.preventDefault();db.config={...db.config,trator:$('cTrator').value.trim(),tarifa:num($('cTarifa').value),municipio:$('cMunicipio').value.trim(),travarTarifa:$('cTravar').checked,tarifaSocio:num($('cTarifaSocio').value)};salvar();alert('Configurações salvas.');limparServico()});
+$('formConfig').addEventListener('submit',e=>{e.preventDefault();db.config={...db.config,trator:$('cTrator').value.trim(),tarifa:num($('cTarifa').value),municipio:$('cMunicipio').value.trim(),travarTarifa:$('cTravar').checked,tarifaSocio:num($('cTarifaSocio').value),tipos:lerTipos().filter(t=>t.nome)};salvar();alert('Configurações salvas.');limparServico()});
 function baixarBackup(){
   db.config.ultimoBackup=hoje();
   baixarArquivo('backup_gestao_trator_guajeru_'+hoje()+'.json',JSON.stringify(db,null,2),'application/json');
@@ -957,17 +962,20 @@ function parseLinha(t,dp){
   r=r.replace(/boleto\s+em\s+aberto|em\s+aberto|boleto(?:\s+gerado)?|\bgerado\b|\bfeitos?\b|pagamento\s+pendente|\bpendente\b|\bpag(?:o|a|os|as|ou)\b/gi,' ');
   const locs=[];
   if(m=r.match(/\btod[oa]s?\s+(?:d[aeo]s?|n[aeo]s?)\s+([^,.;]+)/i)){locs.push(m[1]);r=r.replace(m[0],' ')}
+  let un='h';const ks=[...r.matchAll(/(\d+(?:[.,]\d+)?)\s*km\b/gi)].map(x=>x[1]);r=r.replace(/(\d+(?:[.,]\d+)?)\s*km\b/gi,' ');
+  const tn=norm(t),tpc=tiposCfg().map(x=>({x,k:norm(x.nome),w:norm(x.nome).split(/[^a-z0-9]+/)[0]})).find(c=>c.k&&(tn.includes(c.k)||(c.w.length>=4&&new RegExp('\\b'+c.w).test(tn))));
   let hs=[...r.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:h|hs|hr|hrs|horas?)\b/gi)].map(x=>x[1]);
   if(hs.length)r=r.replace(/(\d+(?:[.,]\d+)?)\s*(?:h|hs|hr|hrs|horas?)\b/gi,' ');
   else if(m=lista(r,'horas?')){hs=m.v;r=r.replace(m.m,' ')}
   r=r.replace(/\bhoras?\b/gi,' ');
+  if(ks.length&&!hs.length){hs=ks;un='km'}
   let vs=[...r.matchAll(/R\$\s*(\d[\d.]*(?:,\d+)?)/gi)].map(x=>x[1]);
   if(vs.length)r=r.replace(/R\$\s*\d[\d.]*(?:,\d+)?/gi,' ');
   else if(m=lista(r,'valor(?:es)?')){vs=m.v;r=r.replace(m.m,' ')}
   r=r.replace(/\bvalor(?:es)?\b|\breais\b/gi,' ');
   const nomes=[],conhecidas=localidades().map(x=>x[0]);
   r.split(/[,;]|\s+e\s+/i).map(s=>s.replace(/[.\s]+$/g,'').trim()).filter(s=>/[\p{L}\d]/u.test(s)).forEach(s=>{
-    if(/^\d+(?:[.,]\d+)?$/.test(s))vs.push(s);
+    if(tpc&&(norm(s).includes(tpc.k)||(tpc.w.length>=4&&new RegExp('\\b'+tpc.w).test(norm(s)))))return;if(/^\d+(?:[.,]\d+)?$/.test(s))vs.push(s);
     else if(RE_LOCAL.test(s)||conhecidas.includes(norm(s)))locs.push(s);
     else nomes.push(s);
   });
@@ -976,7 +984,7 @@ function parseLinha(t,dp){
   if(hs.length>1&&hs.length!==n)info.push(hs.length+' horas informadas para '+n+' produtores: confira.');
   if(hs.length===1&&n>1)info.push('A mesma quantidade de horas foi aplicada a todos.');
   if(vs.length>1&&vs.length!==n)info.push('Quantidade de valores diferente do número de produtores.');
-  return Array.from({length:n},(_,i)=>({on:true,nome:titulo(nomes[i]||''),cpf:cpfs[i]||'',local:titulo(locs.length===n&&n>1?locs[i]:(locs[0]||'')),horas:hs.length===n?hs[i]:(hs.length===1?hs[0]:''),valor:vs.length===n?vs[i]:(vs.length===1&&n===1?vs[0]:''),status:st,data,info}));
+  return Array.from({length:n},(_,i)=>({on:true,nome:titulo(nomes[i]||''),cpf:cpfs[i]||'',local:titulo(locs.length===n&&n>1?locs[i]:(locs[0]||'')),horas:hs.length===n?hs[i]:(hs.length===1?hs[0]:''),valor:vs.length===n?vs[i]:(vs.length===1&&n===1?vs[0]:''),status:st,data,tipo:tpc?tpc.x.nome:'',un:(un==='km'||(tpc&&tpc.x.un==='km'))?'km':'h',info}));
 }
 function achar(p){
   const c=cpfLimpo(p.cpf);
@@ -991,7 +999,7 @@ function avaliar(p){
   const e=[],w=[...(p.info||[])],ex=achar(p),c=cpfLimpo(p.cpf),h=nb(p.horas);
   p.ex=ex;
   if(modo()==='fila'){if(ex&&db.fila.some(f=>f.produtorId===ex.id))w.push('Esta pessoa já está na fila de espera.')}else if(duplicado(p))w.push('Já existe um serviço deste produtor, com as mesmas horas, nesta data.');
-  if(modo()!=='fila'&&!(h>0))e.push('Informe as horas.');
+  if(modo()!=='fila'&&!(h>0))e.push('Informe a quantidade (horas ou km).');
   if(p.valor!==''&&!(nb(p.valor)>=0))e.push('Valor inválido.');
   if(modo()!=='fila'&&p.valor===''&&!tarifaProp(p))e.push('Defina o valor por hora em Configurações ou informe o valor.');
   if(!ex){
@@ -1007,13 +1015,13 @@ function interpretar(){
   if(!linhas.length)return;
   linhas.forEach(l=>props.push(...parseLinha(l)));renderPrev();
 }
-function editarProp(i,k,v){props[i][k]=v;renderPrev()}
+function editarProp(i,k,v){props[i][k]=v;if(k==='tipo')props[i].un=(tipoCfg(v)||{}).un==='km'?'km':'h';renderPrev()}
 function limparRapido(){props=[];$('qText').value='';$('qPrev').innerHTML=''}
 function renderPrev(){
   const C=(i,k,r,x='')=>`<div class="field"><label>${r}</label><input ${x} value="${esc(props[i][k])}" onchange="editarProp(${i},'${k}',this.value)"></div>`;
   $('qPrev').innerHTML=`<div class="card"><h2>Conferir antes de lançar</h2>${props.map((p,i)=>{
     const a=avaliar(p),h=nb(p.horas),tot=p.valor!==''?nb(p.valor):h*tarifaProp(p);
-    return`<div class="chartbox" style="margin-bottom:10px${a.e.length?';border-color:#f3c4bf':''}"><div class="toolbar" style="margin-bottom:8px"><label class="chk"><input type="checkbox"${p.on?' checked':''} onchange="props[${i}].on=this.checked"> ${i+1}. ${p.ex?'✔ '+esc(p.ex.nome)+' (cadastrado)':'➕ Novo produtor'}</label><strong>${h>0?moeda(tot):'—'}</strong></div><div class="formgrid">${C(i,'nome','Nome ou apelido')}${C(i,'cpf','CPF')}${C(i,'local','Localidade','list="listaLocais"')}${C(i,'horas','Horas')}${C(i,'valor','Valor total R$ (vazio = automático)')}${C(i,'data','Data','type="date"')}${p.ex?'':`<div class="field"><label>Sócio da associação?</label><select onchange="editarProp(${i},'socio',this.value==='sim')"><option value="nao"${p.socio?'':' selected'}>Não sócio</option><option value="sim"${p.socio?' selected':''}>Sócio</option></select></div>`}<div class="field"${modo()==='fila'?' hidden':''}><label>Situação</label><select onchange="editarProp(${i},'status',this.value)">${STATUS.map(x=>`<option${x===p.status?' selected':''}>${x}</option>`).join('')}</select></div></div>${a.e.map(x=>`<div class="notice danger" style="margin:8px 0 0">${esc(x)}</div>`).join('')}${a.w.map(x=>`<div class="notice" style="margin:8px 0 0">${esc(x)}</div>`).join('')}</div>`}).join('')}<div class="actions"><button class="btn" onclick="confirmarProps()">Lançar selecionados</button><button class="btn secondary" onclick="limparRapido()">Cancelar</button></div></div>`;
+    return`<div class="chartbox" style="margin-bottom:10px${a.e.length?';border-color:#f3c4bf':''}"><div class="toolbar" style="margin-bottom:8px"><label class="chk"><input type="checkbox"${p.on?' checked':''} onchange="props[${i}].on=this.checked"> ${i+1}. ${p.ex?'✔ '+esc(p.ex.nome)+' (cadastrado)':'➕ Novo produtor'}</label><strong>${h>0?moeda(tot):'—'}</strong></div><div class="formgrid">${C(i,'nome','Nome ou apelido')}${C(i,'cpf','CPF')}${C(i,'local','Localidade','list="listaLocais"')}${C(i,'tipo','Tipo de serviço','list="listaTipos"')}${C(i,'horas',p.un==='km'?'Km rodados':'Horas')}${C(i,'valor','Valor total R$ (vazio = automático)')}${C(i,'data','Data','type="date"')}${p.ex?'':`<div class="field"><label>Sócio da associação?</label><select onchange="editarProp(${i},'socio',this.value==='sim')"><option value="nao"${p.socio?'':' selected'}>Não sócio</option><option value="sim"${p.socio?' selected':''}>Sócio</option></select></div>`}<div class="field"${modo()==='fila'?' hidden':''}><label>Situação</label><select onchange="editarProp(${i},'status',this.value)">${STATUS.map(x=>`<option${x===p.status?' selected':''}>${x}</option>`).join('')}</select></div></div>${a.e.map(x=>`<div class="notice danger" style="margin:8px 0 0">${esc(x)}</div>`).join('')}${a.w.map(x=>`<div class="notice" style="margin:8px 0 0">${esc(x)}</div>`).join('')}</div>`}).join('')}<div class="actions"><button class="btn" onclick="confirmarProps()">Lançar selecionados</button><button class="btn secondary" onclick="limparRapido()">Cancelar</button></div></div>`;
 }
 function confirmarProps(){
   const sel=props.filter(p=>p.on);
@@ -1023,9 +1031,9 @@ function confirmarProps(){
   for(const p of sel){
     let ex=achar(p);
     if(!ex){ex={id:uid(),nome:p.nome.trim(),cpf:cpfLimpo(p.cpf),telefone:'',local:p.local.trim(),apelido:'',socio:!!p.socio,obs:''};db.produtores.push(ex);novos++}
-    if(modo()==='fila'){if(!db.fila.some(f=>f.produtorId===ex.id))db.fila.push({id:uid(),produtorId:ex.id,data:p.data,horas:nb(p.horas)||0,tipo:''});continue}
+    if(modo()==='fila'){if(!db.fila.some(f=>f.produtorId===ex.id))db.fila.push({id:uid(),produtorId:ex.id,data:p.data,horas:nb(p.horas)||0,tipo:p.tipo||''});continue}
     const tf=tarifaProp(p),h=nb(p.horas),inf=p.valor!=='',tot=Math.round((inf?nb(p.valor):h*tf)*100)/100;
-    db.servicos.push({id:uid(),produtorId:ex.id,data:p.data,local:(p.local||'').trim()&&norm(p.local)!==norm(ex.local)?p.local.trim():'',horas:h,tarifa:inf?Math.round(tot/h*100)/100:tf,total:tot,pagamento:p.status,boleto:'',vencimento:'',dataPagamento:p.status==='Pago'?hoje():'',descricao:'',obs:p.origem||'Lançamento rápido'});
+    db.servicos.push({id:uid(),produtorId:ex.id,data:p.data,local:(p.local||'').trim()&&norm(p.local)!==norm(ex.local)?p.local.trim():'',horas:h,tarifa:inf?Math.round(tot/h*100)/100:tf,total:tot,pagamento:p.status,boleto:'',vencimento:'',dataPagamento:p.status==='Pago'?hoje():'',descricao:p.tipo||'',un:p.un==='km'?'km':'h',obs:p.origem||'Lançamento rápido'});
   }
   salvar();limparRapido();
   const fm=modo()==='fila';alert(sel.length+(fm?' pessoa(s) na fila de espera':' serviço(s) lançado(s)')+(novos?' e '+novos+' produtor(es) cadastrado(s)':'')+'.');if(fm){$('fAno').value='*';renderFila();showTab('fila')}else{$('hAno').value='*';renderHistorico();showTab('historico')}
@@ -1068,13 +1076,13 @@ function addFila(){
 function removerFila(id){if(confirm('Remover esta pessoa da fila (sem lançar serviço)?')){db.fila=db.fila.filter(f=>f.id!==id);salvar()}}
 function statusFila(id,v){
   if(v!=='Feito')return;
-  const f=db.fila.find(x=>x.id===id),t=tarifaDe(f&&produtor(f.produtorId));if(!f)return;
+  const f=db.fila.find(x=>x.id===id),t=tarifaDe(f&&produtor(f.produtorId),f&&f.tipo);if(!f)return;
   if(!t){alert('Defina o valor por hora em Configurações antes de lançar.');renderFila();return}
-  const h=nb(prompt('Horas trabalhadas para '+(produtor(f.produtorId)?.nome||'')+':',f.horas||''));
+  const h=nb(prompt(((tipoCfg(f.tipo)||{}).un==='km'?'Km rodados':'Horas trabalhadas')+' para '+(produtor(f.produtorId)?.nome||'')+':',f.horas||''));
   if(!(h>0)){renderFila();return}
   const m=String(prompt('Data do serviço (dd/mm/aaaa):',dataBR(hoje()))||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   if(!m){renderFila();return}
-  db.servicos.push({id:uid(),produtorId:f.produtorId,data:`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`,local:'',horas:h,tarifa:t,total:Math.round(h*t*100)/100,pagamento:'Feito',boleto:'',vencimento:'',dataPagamento:'',descricao:f.tipo||'',obs:'Veio da fila de espera'});
+  db.servicos.push({id:uid(),produtorId:f.produtorId,data:`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`,local:'',horas:h,un:(tipoCfg(f.tipo)||{}).un==='km'?'km':'h',tarifa:t,total:Math.round(h*t*100)/100,pagamento:'Feito',boleto:'',vencimento:'',dataPagamento:'',descricao:f.tipo||'',obs:'Veio da fila de espera'});
   db.fila=db.fila.filter(x=>x.id!==id);salvar();alert('Serviço lançado e retirado da fila.');
 }
 function renderFila(){
@@ -1085,7 +1093,7 @@ function renderFila(){
   if(!$('fAno').value){$('fResumo').hidden=true;$('fLista').innerHTML='<div class="empty">Escolha o ano na caixa acima (ou “Todos os anos”) para exibir a fila.</div>';return}
   $('fResumo').hidden=false;
   const L=filaLista(),hh=L.reduce((a,x)=>a+num(x.f.horas),0),g=new Map();
-  $('fResumo').innerHTML=`<strong>${L.length}</strong> pessoa(s) na fila · <strong>${horasBR(hh)}</strong> solicitadas · valor estimado <strong>${moeda(L.reduce((a,x)=>a+num(x.f.horas)*tarifaDe(x.p),0))}</strong>`;
+  $('fResumo').innerHTML=`<strong>${L.length}</strong> pessoa(s) na fila · <strong>${horasBR(hh)}</strong> solicitadas · valor estimado <strong>${moeda(L.reduce((a,x)=>a+num(x.f.horas)*tarifaDe(x.p,x.f.tipo),0))}</strong>`;
   L.forEach(x=>{(g.get(x.p.local)||g.set(x.p.local,[]).get(x.p.local)).push(x)});
   $('fLista').innerHTML=L.length?[...g.entries()].map(([loc,arr])=>`<h3 style="margin-top:14px">${esc(loc)} (${arr.length})</h3><div class="tablewrap"><table><thead><tr><th>Nome</th><th>Apelido</th><th>Telefone</th><th>Horas pedidas</th><th>Pedido em</th><th class="no-print">Situação</th></tr></thead><tbody>${arr.map(x=>`<tr><td>${esc(x.p.nome)}</td><td>${esc(x.p.apelido||'—')}</td><td>${esc(x.p.telefone||'—')}</td><td>${x.f.horas?horasBR(x.f.horas):'—'}</td><td>${dataBR(x.f.data)}</td><td class="no-print"><select class="status" onchange="statusFila('${x.f.id}',this.value)"><option>Aguardando</option><option>Feito</option></select> <button class="btn danger" onclick="removerFila('${x.f.id}')">Remover</button></td></tr>`).join('')}</tbody></table></div>`).join(''):'<div class="empty">Ninguém na fila.</div>';
 }
@@ -1148,8 +1156,31 @@ const anosOpc=lista=>[...new Set(lista.map(d=>(d||'').slice(0,4)||'sd'))].sort((
 
 /* ============ SÓCIO, TAXA, MODO ============ */
 const modo=()=>$('qModo').value;
-const tarifaDe=p=>p&&p.socio&&num(db.config.tarifaSocio)>0?num(db.config.tarifaSocio):num(db.config.tarifa);
-const tarifaProp=p=>tarifaDe(p.ex||{socio:p.socio});
+const DEFAULT_TIPOS=[['Arado','h'],['Gradagem','h'],['Transporte (carrocinha)','km'],['Roçadeira','h'],["Pipa d'água",'h'],['Forrageira','h'],['Bomba de defensivo','h']].map(([nome,un])=>({nome,un,nao:0,socio:0}));
+const tiposCfg=()=>db.config.tipos&&db.config.tipos.length?db.config.tipos:DEFAULT_TIPOS;
+const tipoCfg=n=>{const k=norm(n||'');return k?tiposCfg().find(t=>norm(t.nome)===k)||null:null};
+const qtdBR=s=>s.un==='km'?num(s.horas).toLocaleString('pt-BR',{maximumFractionDigits:1})+' km':horasBR(s.horas);
+function tarifaDe(p,tipo){
+  const t=tipoCfg(tipo),soc=p&&p.socio;
+  if(t){const v=soc&&num(t.socio)>0?num(t.socio):num(t.nao);if(v>0)return v}
+  return soc&&num(db.config.tarifaSocio)>0?num(db.config.tarifaSocio):num(db.config.tarifa);
+}
+const tarifaProp=p=>tarifaDe(p.ex||{socio:p.socio},p.tipo);
+function ajustarServico(){
+  const p=produtor($('sProdutor').value),tp=tipoCfg($('sDescricao').value),km=tp&&tp.un==='km';
+  $('lHoras').textContent=km?'Km rodados *':'Horas trabalhadas *';$('lTarifa').textContent=km?'Valor por km (R$) *':'Valor por hora (R$) *';
+  if(!$('servicoId').value)$('sTarifa').value=tarifaDe(p,$('sDescricao').value);
+  atualizarTotal();
+}
+$('sDescricao').addEventListener('input',ajustarServico);
+let cfgTipos=[];
+function renderTiposCfg(){cfgTipos=tiposCfg().map(x=>({...x}));drawTipos()}
+function drawTipos(){
+  $('cTipos').innerHTML=`<div class="tablewrap"><table style="min-width:560px"><thead><tr><th>Tipo de serviço</th><th>Cobrança</th><th>Não sócio (R$)</th><th>Sócio (R$)</th><th></th></tr></thead><tbody>${cfgTipos.map((t,i)=>`<tr><td><input data-k="nome" value="${esc(t.nome)}"></td><td><select data-k="un"><option value="h"${t.un==='km'?'':' selected'}>por hora</option><option value="km"${t.un==='km'?' selected':''}>por km</option></select></td><td><input data-k="nao" type="number" min="0" step="0.01" value="${num(t.nao)}"></td><td><input data-k="socio" type="number" min="0" step="0.01" value="${num(t.socio)}"></td><td><button type="button" class="btn danger" onclick="delTipoCfg(${i})">Remover</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+function lerTipos(){return [...document.querySelectorAll('#cTipos tbody tr')].map(tr=>{const g=k=>tr.querySelector(`[data-k="${k}"]`).value;return{nome:g('nome').trim(),un:g('un'),nao:num(g('nao')),socio:num(g('socio'))}})}
+function addTipoCfg(){cfgTipos=lerTipos();cfgTipos.push({nome:'',un:'h',nao:0,socio:0});drawTipos()}
+function delTipoCfg(i){cfgTipos=lerTipos();cfgTipos.splice(i,1);drawTipos()}
 const taxaCalc=(fat,pago)=>db.config.taxaAtiva?Math.round(num(db.config.taxaPct)/100*(db.config.taxaBase==='pago'?pago:fat)*100)/100:0;
 const taxaDe=t=>taxaCalc(t.total,t.Pago);
 function montarTaxa(){
